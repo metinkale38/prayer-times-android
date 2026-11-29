@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="imsak">İmsak</string>
+    <string name="sun">Güneş</string>
+    <string name="zuhr">Öğle</string>
+    <string name="asr">İkindi</string>
+    <string name="asrSani">İkindi Sânî</string>
+    <string name="maghrib">Akşam</string>
+    <string name="ishaa">Yatsı</string>
+
+    <string name="hmonth1">Muharrem</string>
+    <string name="hmonth2">Safer</string>
+    <string name="hmonth3">Rebîülevvel</string>
+    <string name="hmonth4">Rebîülâhir</string>
+    <string name="hmonth5">Cemâziyelevvel</string>
+    <string name="hmonth6">Cemâziyelâhir</string>
+    <string name="hmonth7">Recep</string>
+    <string name="hmonth8">Şaban</string>
+    <string name="hmonth9">Ramazan</string>
+    <string name="hmonth10">Şevval</string>
+    <string name="hmonth11">Zilkade</string>
+    <string name="hmonth12">Zilhicce</string>
+
+    <string name="wear_prayer_times">Namaz vakitleri</string>
+    <string name="wear_no_connection_title">Henüz veri yok</string>
+    <string name="wear_no_connection_body">Telefondaki uygulamayı açıp senkronize edin.</string>
+    <string name="wear_no_times_title">Namaz vakti yok</string>
+    <string name="wear_no_times_body">Veri yüklenmedi. Uygulamayı açıp yenileyin.</string>
+    <string name="wear_sync_action">Yeniden senkronize et</string>
+    <string name="wear_syncing">Senkronize ediliyor…</string>
+
+    <string name="wear_no_data">Bu gün için namaz vakti yok</string>
+
+    <string name="map">Harita</string>
+
+    <string name="heading">Yön</string>
+
+    <string name="location_searching">Konum aranıyor…</string>
+    <string name="location_permission">Konum izni</string>
+
+    <string name="location_from_city">Şehirden konum: %1$s</string>
+    <string name="location_ready">Konum bulundu</string>
+    <string name="qibla_angle">Kıble %1$d°</string>
+    <string name="qibla_distance">%1$s</string>
+    <string name="qibla_aligned">Hizalandı</string>
+    <string name="map_unavailable_body">Harita şu anda saatte gösterilemiyor. Pusulayı kullanın.</string>
+    <string name="open_compass">Pusulayı aç</string>
+
+    <string name="wear_today">Bugün</string>
+    <string name="wear_tile_times_name">Namaz vakitleri</string>
+    <string name="wear_tile_times_description">Bugünün tüm namaz vakitleri bir bakışta</string>
+    <string name="wear_tile_open_app">Uygulamayı açıp yenileyin.</string>
+
+    <string name="complication_progress_name">Namaz ilerlemesi</string>
+    <string name="complication_duration_hours_minutes">%1$d sa %2$02d dk</string>
+    <string name="complication_duration_minutes">%1$d dk</string>
+    <string name="complication_progress_description">%1$s – %2$s arası namaz ilerlemesi</string>
+    <string name="complication_progress_text">%1$s → %2$s</string>
+    <string name="complication_loading">Yükleniyor…</string>
+    <string name="complication_custom_name">Namaz vakitleri</string>
+    <string name="complication_option_hijri_date">Hicri tarih</string>
+    <string name="complication_option_hijri_month">Hicri ay</string>
+    <string name="complication_option_hijri_year">Hicri yıl</string>
+    <string name="complication_option_hijri_day">Hicri gün</string>
+    <string name="complication_option_current_prayer">Mevcut namaz</string>
+    <string name="complication_option_current_time">Mevcut namaz vakti</string>
+    <string name="complication_option_current_name_time">Mevcut namaz ve vakit</string>
+    <string name="complication_option_next_prayer">Sonraki namaz</string>
+    <string name="complication_option_next_time">Sonraki namaz vakti</string>
+    <string name="complication_option_next_name_time">Sonraki namaz ve vakit</string>
+    <string name="complication_option_countdown">Geri sayım</string>
+    <string name="complication_option_next_countdown">Sonraki namaz ve geri sayım</string>
+    <string name="complication_option_combined_times">Birleşik vakitler</string>
+    <string name="complication_option_combined_countdown">Geri sayımla birleşik</string>
+    <string name="complication_option_prayer_time">%1$s vakti</string>
+    <string name="complication_option_prayer_countdown">%1$s geri sayımı</string>
+    <string name="complication_option_prayer_name_time">%1$s adı ve vakti</string>
+    <string name="complication_option_prayer_name_countdown">%1$s adı ve geri sayımı</string>
+    <string name="complication_in_hours_minutes">%1$d sa %2$02d dk sonra</string>
+    <string name="complication_in_minutes">%1$d dk sonra</string>
+    <string name="dhikr">Zikir</string>
+    <string name="dhikr_new">Yeni Zikir</string>
+    <string name="dhikr_invalid_target">Hedef: 1–100000</string>
+
+    <string name="dhikr_name">Ad</string>
+    <string name="dhikr_target">Hedef</string>
+    <string name="dhikr_target_hint">33</string>
+    <string name="dhikr_add">Zikir ekle</string>
+    <string name="dhikr_reset">Sıfırla</string>
+    <string name="dhikr_delete">Sil</string>
+    <string name="dhikr_cancel">İptal</string>
+
+    <string name="dhikr_round">Tur %1$d</string>
+
+    <string name="dhikr_tap_hint">Saymak için dokun</string>
+    <string name="dhikr_hold_hint">Seçenekler için basılı tut</string>
+</resources>

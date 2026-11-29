@@ -40,6 +40,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import android.text.TextUtils
+import android.view.View
 import androidx.wear.compose.foundation.pager.HorizontalPager
 import androidx.wear.compose.foundation.pager.rememberPagerState
 import androidx.wear.compose.material3.Card
@@ -81,14 +83,21 @@ internal fun DayCard(
     largeScreen: Boolean,
     onBackToToday: () -> Unit
 ) {
-    val monthName = date.month.getDisplayName(TextStyle.FULL, Locale.getDefault())
-    val dateText = String.format(Locale.US, "%02d. %s %d", date.dayOfMonth, monthName, date.year)
+    val locale = Locale.getDefault()
+    val rtl = TextUtils.getLayoutDirectionFromLocale(locale) == View.LAYOUT_DIRECTION_RTL
+    val monthName = date.month.getDisplayName(TextStyle.FULL, locale)
+    val dateText = if (rtl) {
+        "${date.dayOfMonth} $monthName ${date.year}"
+    } else {
+        String.format(Locale.US, "%02d. %s %d", date.dayOfMonth, monthName, date.year)
+    }
 
     val hijri = runCatching {
         HijriDate.fromLocalDate(KLocalDate(date.year, date.monthValue, date.dayOfMonth))
     }.getOrNull()
     val hijriText = hijri?.let {
-        "${it.day}. " + stringResource(hijriMonthRes(it.month)) + " ${it.year}"
+        val month = stringResource(hijriMonthRes(it.month))
+        if (rtl) "${it.day} $month ${it.year}" else "${it.day}. $month ${it.year}"
     } ?: ""
 
     val times = syncedDay?.toPrayerTimes()
