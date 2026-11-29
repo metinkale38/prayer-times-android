@@ -1,0 +1,4 @@
+- New Wear OS app: prayer times for your selected city, tiles, watch face complications, Qibla compass and dhikr counter
+- Choose Hijri calculation (Diyanet/Umm al-Qura) and a day offset from -3 to +3
+- Optional custom names for prayer alarms
+- Fixes: CSV-imported cities persist after restart, more reliable alarms, smoother widgets

@@ -1,3 +1,10 @@
+### Sürüm 4.0
+- Yeni Wear OS uygulaması (Play sürümü): seçilen şehrin namaz vakitleri, kutucuklar ve kadran komplikasyonları, kıble pusulası ve zikir sayacı
+- Hicri takvim: Diyanet veya Ümmü'l-Kura hesaplaması seçilebilir
+- -3 ile +3 gün arasında hicri gün kaydırması
+- Namaz alarmlarına özel isim verilebilir
+- Hata düzeltmeleri: CSV ile eklenen şehirler yeniden başlatmadan sonra kaybolmuyor, alarmlar daha güvenilir başlıyor, ses ve titreşim yedekleri, daha akıcı widget güncellemeleri
+
 ### Version 3.9
 - Şehir arama özelliği ayrı bir sunucuya taşındı (daha küçük APK boyutu, daha hızlı arama)
 - Tüm namaz vakitleri (hesaplanan vakitler hariç) özel bir sunucudan çekilmektedir (daha yüksek erişim)

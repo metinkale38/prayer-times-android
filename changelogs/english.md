@@ -1,3 +1,10 @@
+### Version 4.0
+- New Wear OS app (Play version): prayer times for the selected city, tiles and watch face complications, Qibla compass and dhikr counter
+- Hijri calendar: choose calculation by Diyanet or Umm al-Qura
+- Hijri day offset from -3 to +3 days
+- Prayer alarms can have custom names
+- Fixes: CSV-imported cities persist after a restart, alarms start more reliably, sound and vibration fallbacks, smoother widget updates
+
 ### Version 3.9
 - City search has been outsourced to a dedicated server (smaller APK size, faster search)
 - All prayer times (except calculated times) are retrieved from a dedicated server (increased availability)

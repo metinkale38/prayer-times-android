@@ -1,3 +1,10 @@
+### Version 4.0
+- Neue Wear OS App (Play-Version): Gebetszeiten der ausgewählten Stadt, Kacheln und Watchface-Komplikationen, Qibla-Kompass und Dhikr-Zähler
+- Hijri-Kalender: Berechnung nach Diyanet oder Umm al-Qura wählbar
+- Hijri-Tagesversatz von -3 bis +3 Tagen einstellbar
+- Gebetsalarme können eigene Namen erhalten
+- Fehlerbehebungen: CSV-importierte Städte bleiben nach einem Neustart erhalten, Alarme starten zuverlässiger, Ton- und Vibrations-Fallbacks, flüssigere Widget-Aktualisierung
+
 ### Version 3.9
 - Städtesuche wurde auf einen eigenen Server ausgelagert (kleinere APK Größe, schnellere Suche)
 - Alle Gebetszeiten (außer Berechnete Zeiten) werden von einem eigenen Server abgerufen (erhöhte Verfügbarkeit)

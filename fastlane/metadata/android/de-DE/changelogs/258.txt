@@ -1,0 +1,4 @@
+- Neue Wear OS App: Gebetszeiten der gewählten Stadt, Kacheln, Watchface-Komplikationen, Qibla-Kompass und Dhikr-Zähler
+- Hijri-Berechnung (Diyanet/Umm al-Qura) und Tagesversatz von -3 bis +3 wählbar
+- Eigene Namen für Gebetsalarme
+- Korrekturen: CSV-Städte bleiben nach Neustart erhalten, zuverlässigere Alarme, flüssigere Widgets
