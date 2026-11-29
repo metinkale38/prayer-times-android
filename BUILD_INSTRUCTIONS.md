@@ -66,6 +66,13 @@ bash ./gradlew :app:assembleFdroidRelease \
   -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=768m"
 ```
 
+## Version codes
+
+Phone app and Wear app share the same application id, so Google Play requires a
+unique version code for every artifact. Keep the Wear code above the phone code
+(for example phone `260` and Wear `261`). Version codes can never be reused once
+uploaded.
+
 ## Notes
 
 If you find more steps that have to be done, please create an issue or a pull
