@@ -1,0 +1,4 @@
+- Yeni Wear OS uygulaması: seçilen şehrin namaz vakitleri, kutucuklar, kadran komplikasyonları, kıble pusulası ve zikir sayacı
+- Hicri hesaplama (Diyanet/Ümmü'l-Kura) ve -3 ile +3 gün arası kaydırma seçimi
+- Namaz alarmları için özel isimler
+- Düzeltmeler: CSV şehirleri kalıcı, daha güvenilir alarmlar, daha akıcı widget'lar
