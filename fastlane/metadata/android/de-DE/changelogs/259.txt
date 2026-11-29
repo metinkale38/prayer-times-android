@@ -1,0 +1,1 @@
+- Erste Version der Wear OS App: Gebetszeiten, Kacheln und Watchface-Komplikationen, Qibla-Kompass und Dhikr-Zähler
