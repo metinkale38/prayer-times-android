@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="imsak">إمساك</string>
+    <string name="fajr">الفجر</string>
+    <string name="sun">الشروق</string>
+    <string name="zuhr">الظهر</string>
+    <string name="asr">العصر</string>
+    <string name="asrSani">العصر الثاني</string>
+    <string name="maghrib">المغرب</string>
+    <string name="ishaa">العشاء</string>
+
+    <string name="hmonth1">محرم</string>
+    <string name="hmonth2">صفر</string>
+    <string name="hmonth3">ربيع الأول</string>
+    <string name="hmonth4">ربيع الآخر</string>
+    <string name="hmonth5">جمادى الأولى</string>
+    <string name="hmonth6">جمادى الآخرة</string>
+    <string name="hmonth7">رجب</string>
+    <string name="hmonth8">شعبان</string>
+    <string name="hmonth9">رمضان</string>
+    <string name="hmonth10">شوال</string>
+    <string name="hmonth11">ذو القعدة</string>
+    <string name="hmonth12">ذو الحجة</string>
+
+    <string name="wear_prayer_times">أوقات الصلاة</string>
+    <string name="wear_no_connection_title">لا توجد بيانات بعد</string>
+    <string name="wear_no_connection_body">افتح التطبيق على هاتفك ثم زامن.</string>
+    <string name="wear_no_times_title">لا توجد أوقات صلاة</string>
+    <string name="wear_no_times_body">لم يتم تحميل البيانات. افتح التطبيق وحدّث.</string>
+    <string name="wear_sync_action">مزامنة مرة أخرى</string>
+    <string name="wear_syncing">جارٍ المزامنة…</string>
+
+    <string name="wear_no_data">لا توجد أوقات صلاة لهذا اليوم</string>
+
+    <string name="map">الخريطة</string>
+
+    <string name="heading">الاتجاه</string>
+
+    <string name="location_searching">جارٍ البحث عن الموقع…</string>
+    <string name="location_permission">إذن الموقع</string>
+
+    <string name="location_from_city">الموقع من المدينة: %1$s</string>
+    <string name="location_ready">تم العثور على الموقع</string>
+    <string name="qibla_angle">القبلة %1$d°</string>
+    <string name="qibla_distance">%1$s</string>
+    <string name="qibla_aligned">في الاتجاه</string>
+    <string name="map_unavailable_body">لا يمكن عرض الخريطة على ساعتك الآن. استخدم البوصلة.</string>
+    <string name="open_compass">افتح البوصلة</string>
+
+    <string name="wear_until">حتى %1$s</string>
+    <string name="wear_today">اليوم</string>
+    <string name="wear_tile_times_name">أوقات الصلاة</string>
+    <string name="wear_tile_times_description">جميع أوقات صلاة اليوم في لمحة</string>
+    <string name="wear_tile_open_app">افتح التطبيق وحدّث.</string>
+
+    <string name="complication_progress_name">تقدم الصلاة</string>
+    <string name="complication_duration_hours_minutes">%1$d س %2$02d د</string>
+    <string name="complication_duration_minutes">%1$d د</string>
+    <string name="complication_progress_description">تقدم الصلاة من %1$s إلى %2$s</string>
+    <string name="complication_progress_text">%1$s ← %2$s</string>
+    <string name="complication_loading">جارٍ التحميل…</string>
+    <string name="complication_custom_name">أوقات الصلاة</string>
+    <string name="complication_option_hijri_date">التاريخ الهجري</string>
+    <string name="complication_option_hijri_month">الشهر الهجري</string>
+    <string name="complication_option_hijri_year">السنة الهجرية</string>
+    <string name="complication_option_hijri_day">اليوم الهجري</string>
+    <string name="complication_option_current_prayer">الصلاة الحالية</string>
+    <string name="complication_option_current_time">وقت الصلاة الحالية</string>
+    <string name="complication_option_current_name_time">الصلاة الحالية والوقت</string>
+    <string name="complication_option_next_prayer">الصلاة التالية</string>
+    <string name="complication_option_next_time">وقت الصلاة التالية</string>
+    <string name="complication_option_next_name_time">الصلاة التالية والوقت</string>
+    <string name="complication_option_countdown">العد التنازلي</string>
+    <string name="complication_option_next_countdown">الصلاة التالية مع العد التنازلي</string>
+    <string name="complication_option_combined_times">الأوقات المدمجة</string>
+    <string name="complication_option_combined_countdown">مدمج مع العد التنازلي</string>
+    <string name="complication_option_prayer_time">وقت %1$s</string>
+    <string name="complication_option_prayer_countdown">العد التنازلي لـ%1$s</string>
+    <string name="complication_option_prayer_name_time">اسم %1$s ووقته</string>
+    <string name="complication_option_prayer_name_countdown">اسم %1$s والعد التنازلي</string>
+    <string name="complication_in_hours_minutes">بعد %1$d س %2$02d د</string>
+    <string name="complication_in_minutes">بعد %1$d د</string>
+    <string name="dhikr">ذكر</string>
+    <string name="dhikr_new">ذكر جديد</string>
+    <string name="dhikr_invalid_target">الهدف: 1–100000</string>
+
+    <string name="dhikr_name">الاسم</string>
+    <string name="dhikr_target">الهدف</string>
+    <string name="dhikr_target_hint">33</string>
+    <string name="dhikr_add">إضافة ذكر</string>
+    <string name="dhikr_reset">إعادة تعيين</string>
+    <string name="dhikr_delete">حذف</string>
+    <string name="dhikr_cancel">إلغاء</string>
+
+    <string name="dhikr_round">الجولة %1$d</string>
+
+    <string name="dhikr_tap_hint">اضغط للعد</string>
+    <string name="dhikr_hold_hint">اضغط مطولاً للخيارات</string>
+</resources>
