@@ -15,8 +15,8 @@ android {
         applicationId 'com.metinkale.prayer'
         minSdk 30
         targetSdk 37
-        versionCode 1
-        versionName '1.0'
+        versionCode 259
+        versionName '4.0.0'
     }
 
     compileOptions {
