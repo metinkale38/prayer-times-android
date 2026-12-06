@@ -102,7 +102,7 @@ class WidgetProviderRamadan : AppWidgetProvider() {
             )
 
             // After iftar the next fast already belongs to the following day.
-            val displayDate = if (now.isBefore(todayIftar)) today else today.plusDays(1)
+            val displayDate = ramadanDisplayDate(today, now, todayIftar, countdown)
             val imsak = times.getTime(displayDate, Vakit.FAJR.ordinal)
             val maghrib = times.getTime(displayDate, Vakit.MAGHRIB.ordinal)
 

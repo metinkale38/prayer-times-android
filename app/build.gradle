@@ -43,8 +43,8 @@ android {
         applicationId "com.metinkale.prayer"
         minSdkVersion 26
         multiDexEnabled true
-        versionName '4.0.0'
-        versionCode 260
+        versionName '4.0.1'
+        versionCode 261
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         testInstrumentationRunnerArguments clearPackageData: 'true'
         vectorDrawables.useSupportLibrary = true

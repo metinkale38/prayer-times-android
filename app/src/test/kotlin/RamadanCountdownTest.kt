@@ -1,5 +1,6 @@
 import com.metinkale.prayerapp.vakit.RamadanCountdownTarget
 import com.metinkale.prayerapp.vakit.ramadanCountdownTarget
+import com.metinkale.prayerapp.vakit.ramadanDisplayDate
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import java.time.LocalDateTime
@@ -96,5 +97,36 @@ class RamadanCountdownTest {
             nextFajr = nextFajr
         )
         result shouldBe RamadanCountdownTarget(lateIftar, true)
+    }
+
+    @Test
+    fun displayDateUsesTodayBeforeIftar() {
+        ramadanDisplayDate(
+            today = date.toLocalDate(),
+            now = date.withHour(12),
+            todayIftar = iftar,
+            countdown = RamadanCountdownTarget(iftar, true)
+        ) shouldBe date.toLocalDate()
+    }
+
+    @Test
+    fun displayDateUsesTomorrowAfterIftar() {
+        ramadanDisplayDate(
+            today = date.toLocalDate(),
+            now = date.withHour(23),
+            todayIftar = iftar,
+            countdown = RamadanCountdownTarget(nextFajr, false)
+        ) shouldBe date.toLocalDate().plusDays(1)
+    }
+
+    @Test
+    fun displayDateUsesPreviousDayForLateIftar() {
+        val lateIftar = date.withHour(0).withMinute(30)
+        ramadanDisplayDate(
+            today = date.toLocalDate(),
+            now = date.withHour(0).withMinute(10),
+            todayIftar = iftar,
+            countdown = RamadanCountdownTarget(lateIftar, true)
+        ) shouldBe date.toLocalDate().minusDays(1)
     }
 }

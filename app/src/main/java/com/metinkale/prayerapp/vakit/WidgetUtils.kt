@@ -8,6 +8,7 @@ import android.content.Intent
 import android.util.TypedValue
 import android.widget.RemoteViews
 import com.metinkale.prayer.App
+import com.metinkale.prayer.CrashReporter.recordException
 import com.metinkale.prayer.R
 import com.metinkale.prayer.times.times.Times
 import kotlinx.coroutines.CoroutineScope
@@ -23,9 +24,24 @@ internal fun AppWidgetProvider.updateWidgetsAsync(
     update: (Context, AppWidgetManager, Int) -> Unit
 ) {
     val pendingResult = goAsync()
+    if (appWidgetIds.isEmpty()) {
+        pendingResult.finish()
+        return
+    }
+    // A widget update is usually the only sign of life after the app process was
+    // killed (for example after an app update). Make sure the ticking service
+    // runs again, otherwise the countdowns freeze until the app is opened.
+    WidgetService.ensureRunning(context)
     CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
         try {
-            appWidgetIds.forEach { update(context, appWidgetManager, it) }
+            // Keep one broken widget from aborting the update of all other widgets.
+            appWidgetIds.forEach {
+                try {
+                    update(context, appWidgetManager, it)
+                } catch (e: Exception) {
+                    recordException(e)
+                }
+            }
         } finally {
             pendingResult.finish()
         }
@@ -33,6 +49,12 @@ internal fun AppWidgetProvider.updateWidgetsAsync(
 }
 
 object WidgetUtils {
+
+    // Stable request codes: the widgets are refreshed every minute, so using a
+    // new request code for every update would leak PendingIntent records.
+    const val REQUEST_CODE_ALARM = 0x1001
+    const val REQUEST_CODE_CALENDAR = 0x1002
+    const val REQUEST_CODE_HIJRI = 0x1003
 
     fun getTheme(widgetId: Int): Theme {
         val widgets = App.get().getSharedPreferences("widgets", 0)
@@ -49,15 +71,24 @@ object WidgetUtils {
     fun getTimes(widgetId: Int): Times? {
         val widgets = App.get().getSharedPreferences("widgets", 0)
         val id = runCatching {
-            widgets.getInt(widgetId.toString() + "", 0).takeIf { it != 0 }
+            widgets.getInt(widgetId.toString(), 0).takeIf { it != 0 }
         }.getOrNull()
-            ?: widgets.getLong(widgetId.toString() + "", 0L).toInt()
-        var t: Times? = null
+            ?: runCatching { widgets.getLong(widgetId.toString(), 0L).toInt() }.getOrNull()
+            ?: 0
         if (id != 0) {
-            t = Times.getTimesById(id).current
+            Times.getTimesById(id).current?.let { return it }
         }
-        if (t == null) widgets.edit().remove(widgetId.toString() + "").apply()
-        return t
+
+        // The city list can be empty for a moment (for example while the app is
+        // starting after an update). Never delete the stored city id in that
+        // case: doing so permanently turns the widget into the fallback icon.
+        // If the configured city was really deleted, rebind the widget to the
+        // ongoing city so it keeps showing times instead of the fallback icon.
+        val fallback = Times.current.firstOrNull { it.ongoing } ?: Times.current.firstOrNull()
+        if (fallback != null) {
+            widgets.edit().putInt(widgetId.toString(), fallback.id).apply()
+        }
+        return fallback
     }
 
     fun showNoCityWidget(context: Context, appWidgetManager: AppWidgetManager, widgetId: Int) {
