@@ -37,7 +37,6 @@ import com.metinkale.prayer.times.times.getNextTime
 import com.metinkale.prayer.times.times.getTime
 import com.metinkale.prayer.times.times.isKerahat
 import com.metinkale.prayer.utils.LocaleUtils
-import com.metinkale.prayer.utils.UUID
 import com.metinkale.prayer.utils.Utils
 import dev.metinkale.openprayertimes.hijri.HijriDate
 import java.time.LocalDate
@@ -92,11 +91,12 @@ class WidgetProviderProgress : AppWidgetProvider() {
             intent.addCategory(Intent.CATEGORY_BROWSABLE)
             val pendingHijri = PendingIntent.getActivity(
                 context,
-                UUID.asInt(),
+                WidgetUtils.REQUEST_CODE_HIJRI,
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            val startMillis = System.currentTimeMillis()
+            val startMillis = LocalDate.now()
+                .atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
             val builder = CalendarContract.CONTENT_URI.buildUpon()
             builder.appendPath("time")
             ContentUris.appendId(builder, startMillis)
@@ -105,7 +105,7 @@ class WidgetProviderProgress : AppWidgetProvider() {
                 .setType("vnd.android.cursor.dir/event")
             val pendingIntentCalendar = PendingIntent.getActivity(
                 context,
-                UUID.asInt(),
+                WidgetUtils.REQUEST_CODE_CALENDAR,
                 calendarIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )

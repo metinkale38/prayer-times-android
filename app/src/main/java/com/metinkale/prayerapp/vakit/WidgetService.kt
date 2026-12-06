@@ -97,8 +97,20 @@ class WidgetService : Service(), OnTimeTickListener {
 
         fun update(provider: Class<*>, updater: (Context, AppWidgetManager, Int) -> Unit) {
             val component = ComponentName(ctx, provider)
-            for (id in manager.getAppWidgetIds(component)) {
-                updater(ctx, manager, id)
+            val ids = try {
+                manager.getAppWidgetIds(component)
+            } catch (e: Exception) {
+                recordException(e)
+                null
+            } ?: return
+            for (id in ids) {
+                // One widget with a broken configuration must not prevent the
+                // remaining widgets from being refreshed.
+                try {
+                    updater(ctx, manager, id)
+                } catch (e: Exception) {
+                    recordException(e)
+                }
                 hasWidgets = true
             }
         }
@@ -119,7 +131,27 @@ class WidgetService : Service(), OnTimeTickListener {
     companion object : OnStartListener {
 
         fun updateWidgets(c: Context) {
-            c.startForegroundService(Intent(c, WidgetService::class.java))
+            ensureRunning(c)
+        }
+
+        /**
+         * Starts the widget refresh service. The service keeps the process alive
+         * so the widget countdowns can be refreshed every minute.
+         *
+         * Starting a foreground service is not allowed in every situation (for
+         * example when a widget broadcast arrives while the app is in the
+         * background on Android 12+). In that case the widgets are still updated
+         * once by the broadcast itself; the next user interaction or start will
+         * start the service again.
+         */
+        fun ensureRunning(c: Context) {
+            try {
+                c.startForegroundService(Intent(c, WidgetService::class.java))
+            } catch (e: Exception) {
+                if (e.javaClass.simpleName != "ForegroundServiceStartNotAllowedException") {
+                    recordException(e)
+                }
+            }
         }
 
         override fun onStart() {

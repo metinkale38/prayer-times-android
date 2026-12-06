@@ -41,7 +41,6 @@ import com.metinkale.prayer.times.times.Times
 import com.metinkale.prayer.times.utils.MultipleOrientationSlidingDrawer
 import com.metinkale.prayer.times.utils.RTLViewPager
 import com.metinkale.prayer.utils.LocaleUtils
-import com.metinkale.prayer.utils.UUID
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlin.math.min
@@ -195,9 +194,12 @@ class TimesFragment : BaseActivity.MainFragment(), OnPageChangeListener, View.On
             val context: Context = App.get()
             val intent = Module.TIMES.buildIntent(context)
             intent.putExtra("startCity", Times.current.indexOfFirst { it.id == t.id })
+            // Widgets and notifications refresh this intent constantly. A stable
+            // request code avoids creating a new PendingIntent record on every
+            // refresh, which would slowly exhaust the system's per-app limit.
             return PendingIntent.getActivity(
                 context,
-                UUID.asInt(),
+                t.id,
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )

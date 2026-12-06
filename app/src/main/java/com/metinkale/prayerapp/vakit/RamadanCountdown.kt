@@ -15,6 +15,7 @@
  */
 package com.metinkale.prayerapp.vakit
 
+import java.time.LocalDate
 import java.time.LocalDateTime
 
 internal data class RamadanCountdownTarget(
@@ -49,4 +50,23 @@ internal fun ramadanCountdownTarget(
     return candidates.filter { it.target.isAfter(now) }
         .minByOrNull { it.target }
         ?: RamadanCountdownTarget(nextFajr, false)
+}
+
+/**
+ * Picks the day whose imsak/maghrib times belong to the fast shown by the widget.
+ *
+ * Normally this is today before iftar and tomorrow afterwards. At very high
+ * latitudes the previous day's iftar can fall after midnight. While counting
+ * down to that late iftar the widget has to show the times of the fast that is
+ * currently ending (the previous day), not the fast that starts later that day.
+ */
+internal fun ramadanDisplayDate(
+    today: LocalDate,
+    now: LocalDateTime,
+    todayIftar: LocalDateTime,
+    countdown: RamadanCountdownTarget
+): LocalDate = when {
+    countdown.isIftar && countdown.target.isBefore(todayIftar) -> today.minusDays(1)
+    now.isBefore(todayIftar) -> today
+    else -> today.plusDays(1)
 }
