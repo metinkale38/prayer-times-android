@@ -1,0 +1,1 @@
+- Wear OS: açılış ekranı, yuvarlak iletişim kutuları ve büyük yazı düzeni düzeltildi

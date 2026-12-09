@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -81,7 +82,7 @@ internal fun RowScope.PrayerTile(
 
     Card(
         modifier = modifier
-            .height(if (largeScreen) 42.dp else 38.dp)
+            .heightIn(min = if (largeScreen) 42.dp else 38.dp)
             .then(
                 if (next) {
                     Modifier.border(1.dp, Highlight, RoundedCornerShape(14.dp))
@@ -95,12 +96,14 @@ internal fun RowScope.PrayerTile(
             contentColor = if (active) Color.White else TextPrimary
         ),
         contentPadding = PaddingValues(
-            horizontal = if (largeScreen) 5.dp else 4.dp,
-            vertical = if (largeScreen) 4.dp else 3.dp
+            horizontal = 1.dp,
+            vertical = 2.dp
         )
     ) {
         Column(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = if (largeScreen) 38.dp else 34.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {

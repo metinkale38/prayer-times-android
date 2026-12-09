@@ -1,0 +1,1 @@
+- Wear OS: fixed launch screen, round dialogs and large-font layouts

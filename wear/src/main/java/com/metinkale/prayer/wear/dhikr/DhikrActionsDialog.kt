@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -62,6 +63,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.wear.compose.foundation.pager.HorizontalPager
 import androidx.wear.compose.foundation.pager.rememberPagerState
+import androidx.wear.compose.material3.AlertDialog
 import androidx.wear.compose.material3.Text
 import com.metinkale.prayer.sync.DhikrDefaults
 import com.metinkale.prayer.sync.WearDhikr
@@ -81,32 +83,20 @@ internal fun DhikrActionsDialog(
     onDelete: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    Dialog(
+    AlertDialog(
+        visible = true,
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(DhikrBackground),
-            contentAlignment = Alignment.Center
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth(0.85f)
-                    .background(DhikrTile, RoundedCornerShape(20.dp))
-                    .padding(12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
+        title = {
             Text(
                 text = dhikr.title,
                 color = DhikrText,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
-            Spacer(modifier = Modifier.height(6.dp))
+        },
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        item {
             ActionRow(
                 text = stringResource(R.string.dhikr_reset),
                 color = DhikrText,
@@ -115,6 +105,8 @@ internal fun DhikrActionsDialog(
                     onDismiss()
                 }
             )
+        }
+        item {
             ActionRow(
                 text = stringResource(R.string.dhikr_delete),
                 color = Color(0xFFFF8A80),
@@ -123,26 +115,31 @@ internal fun DhikrActionsDialog(
                     onDismiss()
                 }
             )
-                ActionRow(
-                    text = stringResource(R.string.dhikr_cancel),
-                    color = DhikrSecondary,
-                    onClick = onDismiss
-                )
-            }
+        }
+        item {
+            ActionRow(
+                text = stringResource(R.string.dhikr_cancel),
+                color = DhikrSecondary,
+                onClick = onDismiss
+            )
         }
     }
 }
 
 @Composable
 private fun ActionRow(text: String, color: Color, onClick: () -> Unit) {
-    Text(
-        text = text,
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = 9.dp),
-        color = color,
-        fontSize = 14.sp,
-        textAlign = TextAlign.Center
-    )
+            .heightIn(min = 48.dp)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = text,
+            color = color,
+            fontSize = 14.sp,
+            textAlign = TextAlign.Center
+        )
+    }
 }

@@ -15,8 +15,8 @@ android {
         applicationId 'com.metinkale.prayer'
         minSdk 30
         targetSdk 37
-        versionCode 261
-        versionName '4.0.0'
+        versionCode 264
+        versionName '4.0.2'
     }
 
     compileOptions {
@@ -50,6 +50,7 @@ dependencies {
     implementation 'androidx.wear.compose:compose-foundation:1.7.1'
     implementation 'androidx.activity:activity-compose:1.13.0'
     implementation 'androidx.core:core-ktx:1.19.1'
+    implementation 'androidx.core:core-splashscreen:1.2.0'
     implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.11.0'
     implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.11.0'
     implementation 'androidx.datastore:datastore:1.3.0'
