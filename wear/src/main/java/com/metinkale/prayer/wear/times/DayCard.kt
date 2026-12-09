@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -34,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -42,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import android.text.TextUtils
 import android.view.View
+import androidx.wear.compose.foundation.CurvedTextStyle
 import androidx.wear.compose.foundation.pager.HorizontalPager
 import androidx.wear.compose.foundation.pager.rememberPagerState
 import androidx.wear.compose.material3.Card
@@ -83,7 +86,7 @@ internal fun DayCard(
     largeScreen: Boolean,
     onBackToToday: () -> Unit
 ) {
-    val locale = Locale.getDefault()
+    val locale = LocalConfiguration.current.locales[0]
     val rtl = TextUtils.getLayoutDirectionFromLocale(locale) == View.LAYOUT_DIRECTION_RTL
     val monthName = date.month.getDisplayName(TextStyle.FULL, locale)
     val dateText = if (rtl) {
@@ -134,10 +137,19 @@ internal fun DayCard(
     } else {
         ""
     }
-    val horizontalPadding = if (largeScreen) 16.dp else 24.dp
-    val topPadding = if (largeScreen) 22.dp else 28.dp
-    val bottomPadding = if (largeScreen) 10.dp else 24.dp
-    val gridSpacing = if (largeScreen) 5.dp else 4.dp
+    val fontScale = LocalDensity.current.fontScale
+    val horizontalPadding = 14.dp
+    val gridSpacing = 4.dp
+    val dateStyle = CurvedTextStyle(
+        color = TextPrimary,
+        fontSize = if (largeScreen) 12.sp else 11.sp,
+        fontWeight = FontWeight.Normal
+    )
+    val hijriStyle = CurvedTextStyle(
+        color = TextSecondary,
+        fontSize = if (largeScreen) 9.sp else 8.sp,
+        fontWeight = FontWeight.Light
+    )
 
     Box(
         modifier = Modifier
@@ -146,81 +158,78 @@ internal fun DayCard(
     ) {
         Column(
             modifier = Modifier
-                .align(Alignment.TopCenter)
-                .padding(
-                    start = horizontalPadding,
-                    end = horizontalPadding,
-                    top = topPadding
-                ),
+                .fillMaxSize()
+                .padding(horizontal = horizontalPadding),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(1.dp)
+            verticalArrangement = Arrangement.Center
         ) {
-            Text(
-                text = dateText,
-                color = TextPrimary,
-                fontSize = if (largeScreen) 12.sp else 11.sp,
-                lineHeight = if (largeScreen) 13.sp else 12.sp,
-                fontWeight = FontWeight.Normal
-            )
-            Text(
-                text = hijriText,
-                color = TextSecondary,
-                fontSize = if (largeScreen) 9.sp else 8.sp,
-                lineHeight = if (largeScreen) 10.sp else 9.sp,
-                fontWeight = FontWeight.Light
-            )
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(gridSpacing)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(gridSpacing)
+                ) {
+                    prayers.take(3).forEach { prayer ->
+                        PrayerTile(prayer, Modifier.weight(1f), largeScreen)
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(gridSpacing)
+                ) {
+                    prayers.drop(3).forEach { prayer ->
+                        PrayerTile(prayer, Modifier.weight(1f), largeScreen)
+                    }
+                }
+            }
         }
 
-        Column(
-            modifier = Modifier
-                .align(Alignment.Center)
-                .fillMaxWidth()
-                .padding(horizontal = horizontalPadding),
-            verticalArrangement = Arrangement.spacedBy(gridSpacing)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(gridSpacing)
-            ) {
-                prayers.take(3).forEach { prayer ->
-                    PrayerTile(prayer, Modifier.weight(1f), largeScreen)
-                }
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(gridSpacing)
-            ) {
-                prayers.drop(3).forEach { prayer ->
-                    PrayerTile(prayer, Modifier.weight(1f), largeScreen)
-                }
-            }
+        CurvedEdgeLabel(
+            text = dateText,
+            alignTop = true,
+            style = dateStyle,
+            radialPadding = 4.dp
+        )
+        if (hijriText.isNotEmpty() && fontScale <= 1.0f) {
+            CurvedEdgeLabel(
+                text = hijriText,
+                alignTop = true,
+                style = hijriStyle,
+                radialPadding = 20.dp
+            )
         }
 
         if (isToday && countdown != null && nextPrayer != null) {
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = bottomPadding),
+                    .padding(bottom = 10.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Countdown(label = countdownLabel, text = countdown, largeScreen = largeScreen)
+                Countdown(
+                    label = if (fontScale > 1.0f) "" else countdownLabel,
+                    text = countdown,
+                    largeScreen = largeScreen
+                )
             }
         } else if (!isToday) {
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(bottom = 8.dp)
-                    .width(120.dp)
-                    .height(38.dp)
-                    .clickable(onClick = onBackToToday),
-                contentAlignment = Alignment.BottomCenter
+                    .heightIn(min = 48.dp)
+                    .clickable(onClick = onBackToToday)
+                    .padding(horizontal = 12.dp),
+                contentAlignment = Alignment.Center
             ) {
                 Box(
                     modifier = Modifier
-                        .width(66.dp)
-                        .height(22.dp)
+                        .heightIn(min = 24.dp)
                         .background(TileBackground, RoundedCornerShape(50))
-                        .border(1.dp, Highlight, RoundedCornerShape(50)),
+                        .border(1.dp, Highlight, RoundedCornerShape(50))
+                        .padding(horizontal = 12.dp, vertical = 3.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(

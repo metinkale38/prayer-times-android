@@ -1,0 +1,1 @@
+- Wear OS: Startbildschirm, runde Dialoge und Darstellung bei großer Schrift korrigiert

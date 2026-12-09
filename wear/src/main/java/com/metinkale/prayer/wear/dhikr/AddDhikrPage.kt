@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -47,6 +48,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -90,17 +92,20 @@ internal fun AddDhikrPage(
     val invalidTarget = target.isNotEmpty() && parsedTarget == null
     val canAdd = parsedTarget != null
     val scrollState = rememberScrollState()
+    val fontScale = LocalDensity.current.fontScale
 
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(DhikrBackground)
     ) {
-        CurvedEdgeLabel(
-            text = stringResource(R.string.dhikr_new),
-            alignTop = true,
-            style = EdgeTitleStyle
-        )
+        if (fontScale <= 1.0f) {
+            CurvedEdgeLabel(
+                text = stringResource(R.string.dhikr_new),
+                alignTop = true,
+                style = EdgeTitleStyle
+            )
+        }
 
         Column(
             modifier = Modifier
@@ -122,7 +127,7 @@ internal fun AddDhikrPage(
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(24.dp)
+                                    .heightIn(min = 24.dp)
                                     .background(DhikrTile, RoundedCornerShape(8.dp))
                                     .clickable { target = value.toString() },
                                 contentAlignment = Alignment.Center
@@ -211,7 +216,7 @@ internal fun AddDhikrPage(
                 Box(
                     modifier = Modifier
                         .width(112.dp)
-                        .height(30.dp)
+                        .heightIn(min = 30.dp)
                         .background(
                             if (canAdd) DhikrAccent else DhikrTile,
                             RoundedCornerShape(17.dp)

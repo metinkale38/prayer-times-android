@@ -28,3 +28,4 @@ Namaz Vakti Uygulamasının içerikleri:
 - Zikir/Tesbih çekme
 - Kaza Takibi
 - Çok seçenekli Ses ayarlari
+- Wear OS: saatte namaz vakitleri, sonraki vakit için kutucuk (tile), kadran komplikasyonları (complications), kıble pusulası ve zikir sayacı

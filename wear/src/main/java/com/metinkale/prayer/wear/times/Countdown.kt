@@ -82,13 +82,15 @@ internal fun Countdown(label: String, text: String, largeScreen: Boolean) {
             fontWeight = FontWeight.Medium,
             maxLines = 1
         )
-        Text(
-            text = label,
-            color = TextSecondary,
-            fontSize = if (largeScreen) 9.sp else 8.sp,
-            fontWeight = FontWeight.Normal,
-            maxLines = 1
-        )
+        if (label.isNotEmpty()) {
+            Text(
+                text = label,
+                color = TextSecondary,
+                fontSize = if (largeScreen) 9.sp else 8.sp,
+                fontWeight = FontWeight.Normal,
+                maxLines = 1
+            )
+        }
     }
 }
 

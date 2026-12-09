@@ -16,3 +16,4 @@ Features:
 - Dhikr counter
 - Missed prayer counter
 - Downloadable adhan and dua sounds
+- Wear OS: prayer times on your watch, tile (Tile) for the next prayer, watch face complications, Qibla compass and dhikr counter

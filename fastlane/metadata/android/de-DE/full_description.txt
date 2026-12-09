@@ -28,3 +28,4 @@ Die Inhalte der Gebetszeit-Anwendungen:
 - Dhikr Zähler
 - Zähler für verpasste Gebete
 - Große Anzahl an Tönen (Adhan, Du'a usw.)
+- Wear OS: Gebetszeiten auf der Uhr, Kachel (Tile) für die nächste Gebetszeit, Watchface-Komplikationen (Complications), Qibla-Kompass und Dhikr-Zähler
