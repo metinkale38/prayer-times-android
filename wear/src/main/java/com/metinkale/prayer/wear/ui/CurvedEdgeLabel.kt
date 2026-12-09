@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.foundation.AnchorType
@@ -35,8 +34,7 @@ val EdgeBodyStyle = CurvedTextStyle(
 fun CurvedEdgeLabel(
     text: String,
     alignTop: Boolean,
-    style: CurvedTextStyle,
-    radialPadding: Dp = 8.dp
+    style: CurvedTextStyle
 ) {
     CurvedLayout(
         modifier = Modifier.fillMaxSize(),
@@ -50,7 +48,7 @@ fun CurvedEdgeLabel(
     ) {
         basicCurvedText(
             text = text,
-            modifier = CurvedModifier.padding(radial = radialPadding),
+            modifier = CurvedModifier.padding(radial = 8.dp),
             style = style
         )
     }

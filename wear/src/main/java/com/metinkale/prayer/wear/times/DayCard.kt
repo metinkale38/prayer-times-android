@@ -44,7 +44,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import android.text.TextUtils
 import android.view.View
-import androidx.wear.compose.foundation.CurvedTextStyle
 import androidx.wear.compose.foundation.pager.HorizontalPager
 import androidx.wear.compose.foundation.pager.rememberPagerState
 import androidx.wear.compose.material3.Card
@@ -54,7 +53,6 @@ import com.metinkale.prayer.sync.WearDayTimes
 import com.metinkale.prayer.sync.WearTimesPayload
 import com.metinkale.prayer.wear.R
 import com.metinkale.prayer.wear.ui.Background
-import com.metinkale.prayer.wear.ui.CurvedEdgeLabel
 import com.metinkale.prayer.wear.ui.EdgeTitleStyle
 import com.metinkale.prayer.wear.ui.Highlight
 import com.metinkale.prayer.wear.ui.HighlightBright
@@ -139,17 +137,8 @@ internal fun DayCard(
     }
     val fontScale = LocalDensity.current.fontScale
     val horizontalPadding = 14.dp
+    val topPadding = if (fontScale > 1.0f) 33.dp else 22.dp
     val gridSpacing = 4.dp
-    val dateStyle = CurvedTextStyle(
-        color = TextPrimary,
-        fontSize = if (largeScreen) 12.sp else 11.sp,
-        fontWeight = FontWeight.Normal
-    )
-    val hijriStyle = CurvedTextStyle(
-        color = TextSecondary,
-        fontSize = if (largeScreen) 9.sp else 8.sp,
-        fontWeight = FontWeight.Light
-    )
 
     Box(
         modifier = Modifier
@@ -186,19 +175,34 @@ internal fun DayCard(
             }
         }
 
-        CurvedEdgeLabel(
-            text = dateText,
-            alignTop = true,
-            style = dateStyle,
-            radialPadding = 4.dp
-        )
-        if (hijriText.isNotEmpty() && fontScale <= 1.0f) {
-            CurvedEdgeLabel(
-                text = hijriText,
-                alignTop = true,
-                style = hijriStyle,
-                radialPadding = 20.dp
+        Column(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .padding(start = horizontalPadding, end = horizontalPadding, top = topPadding),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(1.dp)
+        ) {
+            Text(
+                text = dateText,
+                color = TextPrimary,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Normal,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center
             )
+            if (hijriText.isNotEmpty() && fontScale <= 1.0f) {
+                Text(
+                    text = hijriText,
+                    color = TextSecondary,
+                    fontSize = if (largeScreen) 9.sp else 8.sp,
+                    fontWeight = FontWeight.Light,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
 
         if (isToday && countdown != null && nextPrayer != null) {
