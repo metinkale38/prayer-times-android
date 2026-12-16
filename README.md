@@ -42,6 +42,7 @@ Features
 - Dhikr counter
 - Counter for missed prayers
 - Large set of downloadable Sounds (Adhan, Du'a etc.)
+- Wear OS: prayer times on your watch, Tile for the next prayer, watch face Complications, Qibla compass and dhikr counter
 
 ## Turkish
 يَسِّرُوا وَلاَ تُعَسِّرُوا، وَبَشِّرُوا وَلاَ تُنَفِّرُوا
@@ -74,6 +75,7 @@ Namaz Vakti Uygulamasının içerikleri:
 - Zikir/Tesbih çekme
 - Kaza Takibi
 - Çok seçenekli Ses ayarlari
+- Wear OS: saatte namaz vakitleri, sonraki vakit için kutucuk (Tile), kadran komplikasyonları (Complications), kıble pusulası ve zikir sayacı
 
 ### عربي
 يسروا ولا تعسروا, وبشروا ولا تنفروا
@@ -105,6 +107,7 @@ Namaz Vakti Uygulamasının içerikleri:
 - عداد للذكر (سبحة)
 - عداد للصلوات الفائتة
 - الكثير من الأصوات القابلة للتحميل (أدعية وأذان)
+- Wear OS: أوقات الصلاة على الساعة، بطاقة (Tile) للصلاة القادمة، إضافات (Complications) لواجهة الساعة، بوصلة القبلة وعداد الذكر
 
 ## German
 يَسِّرُوا وَلاَ تُعَسِّرُوا، وَبَشِّرُوا وَلاَ تُنَفِّرُوا
@@ -137,6 +140,7 @@ Die Inhalte der Gebetszeit-Anwendungen:
 - Dhikr Zähler
 - Zähler für verpasste Gebete
 - Große Anzahl an Tönen (Adhan, Du'a usw.)
+- Wear OS: Gebetszeiten auf der Uhr, Kachel (Tile) für die nächste Gebetszeit, Watchface-Komplikationen (Complications), Qibla-Kompass und Dhikr-Zähler
 
 
 # LICENSE
