@@ -161,7 +161,8 @@ class ImsakiyeFragment : Fragment() {
         }
 
         override fun getCount(): Int {
-            return ChronoUnit.DAYS.between(minDate, maxDate).toInt()
+            // Day count is inclusive: maxDate itself must also be shown.
+            return ChronoUnit.DAYS.between(minDate, maxDate).toInt() + 1
         }
     }
 }
