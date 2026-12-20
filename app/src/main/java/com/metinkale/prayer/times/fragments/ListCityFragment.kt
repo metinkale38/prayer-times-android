@@ -62,7 +62,7 @@ class ListCityFragment : BaseActivity.MainFragment(), Observer<Pair<List<String>
 
         val entries = value.first?.mapNotNull { item ->
             when {
-                path.isEmpty() -> runCatching { Source.valueOf(item) }.getOrNull()?.let { item to it.fullName }
+                path.isEmpty() -> Source.fromName(item)?.let { item to it.fullName }
                 path.size == 1 -> item to Locale("", if (item == "EN") "GB" else item).displayCountry
                 else -> item to item
             }
@@ -81,7 +81,7 @@ class ListCityFragment : BaseActivity.MainFragment(), Observer<Pair<List<String>
         }
 
         value.second?.let { entry ->
-            val source = runCatching { Source.valueOf(entry.provider.name) }.getOrNull() ?: return
+            val source = Source.fromName(entry.provider) ?: return
             Times.add(
                 Times(
                     id = UUID.asInt(),
