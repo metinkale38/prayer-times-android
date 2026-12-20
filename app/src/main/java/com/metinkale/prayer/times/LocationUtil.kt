@@ -31,6 +31,7 @@ import com.metinkale.prayer.CrashReporter
 import com.metinkale.prayer.receiver.AppEventManager
 import com.metinkale.prayer.times.times.DayTimesWebProvider
 import com.metinkale.prayer.times.times.Source
+import dev.metinkale.openprayertimes.Provider
 import com.metinkale.prayer.times.times.Times
 import com.metinkale.prayer.times.times.setAlarms
 import com.metinkale.prayer.utils.PermissionUtils
@@ -106,7 +107,7 @@ class LocationUtil : DefaultLifecycleObserver, LocationListener {
 
     private suspend fun update(location: Location) {
         val result = OpenPrayerTimes.search(location.latitude, location.longitude)
-            .filter { Source.fromName(it.provider) != null }
+            .filter { runCatching { Source.valueOf(it.provider.name) }.isSuccess }
 
         val lat = location.latitude
         val lng = location.longitude
@@ -116,8 +117,8 @@ class LocationUtil : DefaultLifecycleObserver, LocationListener {
             for (t in Times.current) {
                 if (t.autoLocation) {
                     for (e in result) {
-                        if (t.source.name == e.provider) {
-                            if (e.provider == Source.Calc.name) {
+                        if (t.source.name == e.provider.name) {
+                            if (e.provider == Provider.Calc) {
                                 Times.getTimesById(t.id).update {
                                     it?.copy(
                                         name = e.names.last(),

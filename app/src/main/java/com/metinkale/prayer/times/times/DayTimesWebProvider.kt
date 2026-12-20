@@ -7,6 +7,7 @@ import com.metinkale.prayer.App
 import com.metinkale.prayer.CrashReporter
 import com.metinkale.prayer.R
 import dev.metinkale.openprayertimes.OpenPrayerTimes
+import dev.metinkale.openprayertimes.Provider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -92,7 +93,7 @@ class DayTimesWebProvider private constructor(val id: Int) :
                 runCatching {
                     if (times.source == Source.CSV) getDayTimesFromCSV(key ?: times.key ?: "")
                     else OpenPrayerTimes.fetch(
-                        times.source.name,
+                        Provider.valueOf(times.source.name),
                         key ?: times.key ?: ""
                     ).map { DayTimes.from(it) }
                 }.getOrElse { e ->

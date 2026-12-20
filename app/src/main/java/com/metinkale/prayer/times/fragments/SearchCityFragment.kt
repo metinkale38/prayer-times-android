@@ -55,6 +55,7 @@ import com.metinkale.prayer.BaseActivity
 import com.metinkale.prayer.R
 import com.metinkale.prayer.times.calc.PrayTimesConfigurationFragment
 import com.metinkale.prayer.times.times.Source
+import dev.metinkale.openprayertimes.Provider
 import com.metinkale.prayer.times.times.Times
 import com.metinkale.prayer.times.tracker
 import com.metinkale.prayer.utils.PermissionUtils
@@ -191,7 +192,7 @@ class SearchCityFragment : BaseActivity.MainFragment(), OnItemClickListener,
 
     override fun onItemClick(arg0: AdapterView<*>?, arg1: View, pos: Int, index: Long) {
         adapter.getItem(pos)?.let {
-            val source = Source.fromName(it.provider) ?: return@let
+            val source = runCatching { Source.valueOf(it.provider.name) }.getOrNull() ?: return@let
             if (source != Source.Calc) {
                 Times.add(
                     Times(
@@ -354,7 +355,7 @@ class SearchCityFragment : BaseActivity.MainFragment(), OnItemClickListener,
 
     override fun onChanged(value: List<City>) {
         adapter.clear()
-        adapter.addAll(value.filter { Source.fromName(it.provider) != null })
+        adapter.addAll(value.filter { runCatching { Source.valueOf(it.provider.name) }.isSuccess })
         adapter.notifyDataSetChanged()
     }
 
@@ -373,7 +374,7 @@ class SearchCityFragment : BaseActivity.MainFragment(), OnItemClickListener,
             val i = getItem(position)!!
             vh.city.text = i.names.last()
             vh.country.text = Locale("", i.country).displayCountry
-            val source = Source.fromName(i.provider)
+            val source = runCatching { Source.valueOf(i.provider.name) }.getOrNull()
             if (source == null) {
                 vh.sourcetxt.text = ""
                 vh.source.visibility = View.INVISIBLE
