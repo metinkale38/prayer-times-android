@@ -1,0 +1,1 @@
+- Wear OS: black background for the app and tile to comply with Google Play guidelines

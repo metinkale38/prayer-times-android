@@ -25,8 +25,8 @@ import com.metinkale.prayer.wear.R
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-private val CompassFaceCenter = Color(0xFF232323)
-private val CompassFaceEdge = Color(0xFF171717)
+private val CompassFaceCenter = Color.Black
+private val CompassFaceEdge = Color.Black
 private val CompassFaceBorder = Color(0xFF2C3A40)
 private val CompassRing = Color(0xFF4A768A)
 private val CompassRingHighlight = Color(0x4D6FA7BB)
