@@ -3,6 +3,7 @@ package com.metinkale.prayer.times.times
 import com.metinkale.prayer.R
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.descriptors.SerialDescriptor
@@ -25,8 +26,8 @@ data class Source(val name: String, val fullName: String, val drawableId: Int? =
 
         private val known = listOf(Diyanet, IGMG, London, NVC, Semerkand, VaktijaEu, VaktijaBa, JAKIM, Calc, CSV)
 
-        fun fromName(name: String): Source =
-            known.firstOrNull { it.name == name } ?: Source(name, name)
+        fun fromName(name: String): Source? =
+            known.firstOrNull { it.name == name }
     }
 }
 
@@ -38,6 +39,8 @@ object SourceSerializer : KSerializer<Source> {
         encoder.encodeString(value.name)
     }
 
-    override fun deserialize(decoder: Decoder): Source =
-        Source.fromName(decoder.decodeString())
+    override fun deserialize(decoder: Decoder): Source {
+        val name = decoder.decodeString()
+        return Source.fromName(name) ?: throw SerializationException("Unknown provider: $name")
+    }
 }

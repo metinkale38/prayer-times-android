@@ -59,26 +59,32 @@ class ListCityFragment : BaseActivity.MainFragment(), Observer<Pair<List<String>
 
     override fun onChanged(value: Pair<List<String>?, City?>) {
 
-        value.first?.let { list ->
-            if (path.isEmpty()) {
-                list.map { Source.fromName(it).fullName }
-            } else if (path.size == 1) {
-                list.map { Locale("", if (it == "EN") "GB" else it).displayCountry }
-            } else list
-        }?.let { list ->
+        val entries = value.first?.mapNotNull { item ->
+            when {
+                path.isEmpty() -> Source.fromName(item)?.let { item to it.fullName }
+                path.size == 1 -> item to Locale("", if (item == "EN") "GB" else item).displayCountry
+                else -> item to item
+            }
+        }
+
+        if (entries != null) {
             listView.adapter = ArrayAdapter(
                 requireActivity(), android.R.layout.simple_list_item_1,
-                android.R.id.text1, list
+                android.R.id.text1, entries.map { it.second }
             )
 
             listView.onItemClickListener = AdapterView.OnItemClickListener { _, _, pos, _ ->
-                moveToFrag(create(path + value.first!![pos]))
+                moveToFrag(create(path + entries[pos].first))
             }
-        } ?: value.second?.let { entry ->
+            return
+        }
+
+        value.second?.let { entry ->
+            val source = Source.fromName(entry.provider) ?: return
             Times.add(
                 Times(
                     id = UUID.asInt(),
-                    source = Source.fromName(entry.provider),
+                    source = source,
                     name = entry.names.last(),
                     lat = entry.lat?.toDouble() ?: 0.0,
                     lng = entry.lng?.toDouble() ?: 0.0,

@@ -106,6 +106,7 @@ class LocationUtil : DefaultLifecycleObserver, LocationListener {
 
     private suspend fun update(location: Location) {
         val result = OpenPrayerTimes.search(location.latitude, location.longitude)
+            .filter { Source.fromName(it.provider) != null }
 
         val lat = location.latitude
         val lng = location.longitude

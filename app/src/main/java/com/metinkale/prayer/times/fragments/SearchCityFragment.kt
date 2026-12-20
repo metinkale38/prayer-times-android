@@ -191,11 +191,12 @@ class SearchCityFragment : BaseActivity.MainFragment(), OnItemClickListener,
 
     override fun onItemClick(arg0: AdapterView<*>?, arg1: View, pos: Int, index: Long) {
         adapter.getItem(pos)?.let {
-            if (it.provider != Source.Calc.name) {
+            val source = Source.fromName(it.provider) ?: return@let
+            if (source != Source.Calc) {
                 Times.add(
                     Times(
                         id = UUID.asInt(),
-                        source = Source.fromName(it.provider),
+                        source = source,
                         name = it.names.last(),
                         lat = it.lat?.toDouble() ?: 0.0,
                         lng = it.lng?.toDouble() ?: 0.0,
@@ -353,7 +354,7 @@ class SearchCityFragment : BaseActivity.MainFragment(), OnItemClickListener,
 
     override fun onChanged(value: List<City>) {
         adapter.clear()
-        adapter.addAll(value)
+        adapter.addAll(value.filter { Source.fromName(it.provider) != null })
         adapter.notifyDataSetChanged()
     }
 
@@ -373,12 +374,17 @@ class SearchCityFragment : BaseActivity.MainFragment(), OnItemClickListener,
             vh.city.text = i.names.last()
             vh.country.text = Locale("", i.country).displayCountry
             val source = Source.fromName(i.provider)
-            vh.sourcetxt.text = source.fullName
-            if (source.drawableId == null) {
+            if (source == null) {
+                vh.sourcetxt.text = ""
                 vh.source.visibility = View.INVISIBLE
             } else {
-                vh.source.setImageResource(source.drawableId)
-                vh.source.visibility = View.VISIBLE
+                vh.sourcetxt.text = source.fullName
+                if (source.drawableId == null) {
+                    vh.source.visibility = View.INVISIBLE
+                } else {
+                    vh.source.setImageResource(source.drawableId)
+                    vh.source.visibility = View.VISIBLE
+                }
             }
             if (autoLocation.isChecked) vh.gpsIcon.visibility =
                 View.VISIBLE else vh.gpsIcon.visibility = View.GONE
