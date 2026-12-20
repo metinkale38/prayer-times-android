@@ -1,0 +1,1 @@
+- Wear OS: schwarzer Hintergrund für App und Tile gemäß Google-Play-Richtlinien

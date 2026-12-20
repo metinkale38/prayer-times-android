@@ -33,7 +33,7 @@ import com.google.maps.android.compose.Polyline
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.metinkale.prayer.wear.R
 
-private val MapBackground = Color(0xFF0E1113)
+private val MapBackground = Color.Black
 private val MapText = Color(0xFFF2F2F2)
 private val MapSecondary = Color(0xFFA9B0B4)
 private val MapLine = Color(0xFF3BB2D0)

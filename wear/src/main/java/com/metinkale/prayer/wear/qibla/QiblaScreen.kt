@@ -46,7 +46,7 @@ import kotlin.math.roundToLong
 
 private val StatusText = Color(0xFF8D989E)
 private val EdgeText = Color(0xFFE7EEF2)
-private val QiblaBackground = Color(0xFF121212)
+private val QiblaBackground = Color.Black
 private val QiblaAccent = Color(0xFF4A768A)
 private val QiblaAccentBright = Color(0xFF7FB3C6)
 private val QiblaIndicatorInactive = Color(0xFF6B757B)
