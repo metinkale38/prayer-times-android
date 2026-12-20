@@ -36,7 +36,6 @@ import com.metinkale.prayer.times.times.setAlarms
 import com.metinkale.prayer.utils.PermissionUtils
 import dev.metinkale.openprayertimes.CalcTimesSerializer
 import dev.metinkale.openprayertimes.OpenPrayerTimes
-import dev.metinkale.openprayertimes.Provider
 import kotlinx.coroutines.launch
 
 
@@ -116,8 +115,8 @@ class LocationUtil : DefaultLifecycleObserver, LocationListener {
             for (t in Times.current) {
                 if (t.autoLocation) {
                     for (e in result) {
-                        if (t.source.name == e.provider.name) {
-                            if (e.provider == Provider.Calc) {
+                        if (t.source.name == e.provider) {
+                            if (e.provider == Source.Calc.name) {
                                 Times.getTimesById(t.id).update {
                                     it?.copy(
                                         name = e.names.last(),

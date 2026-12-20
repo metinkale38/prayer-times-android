@@ -61,7 +61,7 @@ class ListCityFragment : BaseActivity.MainFragment(), Observer<Pair<List<String>
 
         value.first?.let { list ->
             if (path.isEmpty()) {
-                list.map { Source.valueOf(it).fullName }
+                list.map { Source.fromName(it).fullName }
             } else if (path.size == 1) {
                 list.map { Locale("", if (it == "EN") "GB" else it).displayCountry }
             } else list
@@ -78,7 +78,7 @@ class ListCityFragment : BaseActivity.MainFragment(), Observer<Pair<List<String>
             Times.add(
                 Times(
                     id = UUID.asInt(),
-                    source =Source.valueOf(entry.provider.name),
+                    source = Source.fromName(entry.provider),
                     name = entry.names.last(),
                     lat = entry.lat?.toDouble() ?: 0.0,
                     lng = entry.lng?.toDouble() ?: 0.0,
