@@ -37,7 +37,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
-internal const val BACKGROUND_ARGB = 0xFF121212.toInt()
+internal const val BACKGROUND_ARGB = 0xFF000000.toInt()
 internal const val CELL_ARGB = 0xFF242424.toInt()
 internal const val HIGHLIGHT_ARGB = 0xFF4A768A.toInt()
 internal const val TEXT_PRIMARY_ARGB = 0xFFF2F2F2.toInt()

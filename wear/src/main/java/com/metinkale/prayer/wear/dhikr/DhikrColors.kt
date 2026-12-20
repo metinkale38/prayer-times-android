@@ -74,7 +74,7 @@ import kotlin.math.min
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-internal val DhikrBackground = Color(0xFF121212)
+internal val DhikrBackground = Color.Black
 internal val DhikrTile = Color(0xFF242424)
 internal val DhikrText = Color(0xFFF2F2F2)
 internal val DhikrSecondary = Color(0xFFA9B0B4)

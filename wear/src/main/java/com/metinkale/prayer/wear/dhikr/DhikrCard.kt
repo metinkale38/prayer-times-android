@@ -138,7 +138,7 @@ internal fun DhikrCard(
 
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(Color(0xFF232323), Color(0xFF171717)),
+                    colors = listOf(Color.Black, Color.Black),
                     center = center,
                     radius = faceRadius
                 ),
