@@ -17,13 +17,10 @@ data class Source(val name: String, val fullName: String, val drawableId: Int? =
         val London = Source("London", "LondonPrayerTimes.com")
         val NVC = Source("NVC", "NamazVakti.com", R.drawable.ic_times_namazvakticom)
         val Semerkand = Source("Semerkand", "SemerkandTakvimi", R.drawable.ic_times_semerkand)
-        val VaktijaEu = Source("VaktijaEu", "Vaktija.eu")
-        val VaktijaBa = Source("VaktijaBa", "Vaktija.ba")
-        val JAKIM = Source("JAKIM", "JAKIM e-Solat", R.drawable.ic_times_malaysia)
         val Calc = Source("Calc", "Calc")
         val CSV = Source("CSV", "CSV")
 
-        private val known = listOf(Diyanet, IGMG, London, NVC, Semerkand, VaktijaEu, VaktijaBa, JAKIM, Calc, CSV)
+        private val known = listOf(Diyanet, IGMG, London, NVC, Semerkand, Calc, CSV)
 
         fun fromName(name: String): Source? = known.firstOrNull { it.name == name }
     }
