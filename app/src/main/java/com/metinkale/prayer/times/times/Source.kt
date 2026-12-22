@@ -1,14 +1,39 @@
 package com.metinkale.prayer.times.times
 
 import com.metinkale.prayer.R
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 
+@Serializable(with = SourceSerializer::class)
+data class Source(val name: String, val fullName: String, val drawableId: Int? = null) {
+    companion object {
+        val Diyanet = Source("Diyanet", "Diyanet", R.drawable.ic_times_ditib)
+        val IGMG = Source("IGMG", "IGMG", R.drawable.ic_times_igmg)
+        val London = Source("London", "LondonPrayerTimes.com")
+        val NVC = Source("NVC", "NamazVakti.com", R.drawable.ic_times_namazvakticom)
+        val Semerkand = Source("Semerkand", "SemerkandTakvimi", R.drawable.ic_times_semerkand)
+        val Calc = Source("Calc", "Calc")
+        val CSV = Source("CSV", "CSV")
 
-enum class Source(val fullName: String, val drawableId: Int? = null) {
-    Diyanet("Diyanet", R.drawable.ic_times_ditib),
-    IGMG("IGMG", R.drawable.ic_times_igmg),
-    London("LondonPrayerTimes.com"),
-    NVC("NamazVakti.com", R.drawable.ic_times_namazvakticom),
-    Semerkand("SemerkandTakvimi", R.drawable.ic_times_semerkand),
-    Calc("Calc"),
-    CSV("CSV");
+        private val known = listOf(Diyanet, IGMG, London, NVC, Semerkand, Calc, CSV)
+
+        fun fromName(name: String): Source? = known.firstOrNull { it.name == name }
+    }
+}
+
+object SourceSerializer : KSerializer<Source> {
+    override val descriptor: SerialDescriptor =
+        PrimitiveSerialDescriptor("Source", PrimitiveKind.STRING)
+
+    override fun serialize(encoder: Encoder, value: Source) {
+        encoder.encodeString(value.name)
+    }
+
+    override fun deserialize(decoder: Decoder): Source =
+        decoder.decodeString().let { Source.fromName(it) ?: throw IllegalArgumentException("Unknown provider: $it") }
 }
