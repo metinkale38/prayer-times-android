@@ -49,10 +49,15 @@ object CrashReporter {
         }
     }
 
-    private fun shouldReport(e: Throwable): Boolean {
+    internal fun shouldReport(e: Throwable): Boolean {
         if (e is CancellationException || e.cause is CancellationException) return false
         val name = e.javaClass.name
         if (name == "kotlinx.coroutines.JobCancellationException") return false
+        // Expected client-side HTTP rejections (e.g. 429 rate limits) are handled by
+        // the caller and should not flood the crash dashboard; 5xx still gets reported.
+        if (e is dev.metinkale.openprayertimes.HttpStatusException && e.statusCode in 400..499) {
+            return false
+        }
         // Expected connectivity/transport failures. These are handled by retry/fallback logic
         // and would otherwise dominate the crash dashboard.
         return !(name.startsWith("java.net.") ||
