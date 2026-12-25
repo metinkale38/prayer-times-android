@@ -45,6 +45,7 @@ import com.metinkale.prayer.times.times.Times
 import com.metinkale.prayer.wear.WearPhoneSupport
 import com.metinkale.prayer.wear.scheduleWearSync
 import java.util.Collections
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 class SortFragment : Fragment() {
@@ -55,6 +56,7 @@ class SortFragment : Fragment() {
 
     private var deleteMode = false
     private var watchAppInstalled = false
+    private var watchCheckJob: Job? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -75,11 +77,20 @@ class SortFragment : Fragment() {
         setHasOptionsMenu(true)
         Times.asLiveData().observe(viewLifecycleOwner, adapter)
         adapter.onChanged(Times.current)
-        viewLifecycleOwner.lifecycleScope.launch {
-            watchAppInstalled = WearPhoneSupport.isWatchAppInstalled(requireContext())
-            adapter.notifyDataSetChanged()
-        }
         return v
+    }
+
+    fun refreshWatchApp() {
+        val root = view ?: return
+        val appContext = root.context.applicationContext
+        watchCheckJob?.cancel()
+        watchCheckJob = viewLifecycleOwner.lifecycleScope.launch {
+            val installed = WearPhoneSupport.isWatchSyncAvailable(appContext)
+            if (installed != watchAppInstalled) {
+                watchAppInstalled = installed
+                adapter.notifyDataSetChanged()
+            }
+        }
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
@@ -100,6 +111,7 @@ class SortFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         deleteMode = false
+        refreshWatchApp()
     }
 
     override fun onAttach(context: Context) {

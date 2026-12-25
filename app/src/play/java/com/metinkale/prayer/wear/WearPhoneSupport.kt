@@ -3,6 +3,7 @@ package com.metinkale.prayer.wear
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.wear.remote.interactions.RemoteActivityHelper
 import com.google.android.gms.tasks.Tasks
@@ -10,10 +11,14 @@ import com.google.android.gms.wearable.CapabilityClient
 import com.google.android.gms.wearable.Wearable
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 object WearPhoneSupport {
     private const val CAPABILITY = "prayer_times_watch"
+    private const val QUERY_TIMEOUT_SECONDS = 5L
+    private const val DETECTION_ATTEMPTS = 3
+    private const val DETECTION_RETRY_DELAY_MS = 500L
     private const val PLAY_STORE_URL =
         "https://play.google.com/store/apps/details?id=com.metinkale.prayer"
 
@@ -40,18 +45,41 @@ object WearPhoneSupport {
         }.getOrNull()
     }
 
-    suspend fun isWatchAppInstalled(context: Context): Boolean = withContext(Dispatchers.IO) {
-        runCatching {
-            val capability = Tasks.await(
-                Wearable.getCapabilityClient(context.applicationContext).getCapability(
-                    CAPABILITY,
-                    CapabilityClient.FILTER_ALL
-                ),
-                5,
-                TimeUnit.SECONDS
-            )
-            capability.nodes.isNotEmpty()
-        }.getOrDefault(false)
+    suspend fun isWatchSyncAvailable(context: Context): Boolean = withContext(Dispatchers.IO) {
+        val appContext = context.applicationContext
+        val installed = detectWatchApp(
+            attempts = DETECTION_ATTEMPTS,
+            retryDelayMs = DETECTION_RETRY_DELAY_MS,
+            hasCapabilityNode = {
+                runCatching {
+                    Tasks.await(
+                        Wearable.getCapabilityClient(appContext).getCapability(
+                            CAPABILITY,
+                            CapabilityClient.FILTER_ALL
+                        ),
+                        QUERY_TIMEOUT_SECONDS,
+                        TimeUnit.SECONDS
+                    ).nodes.isNotEmpty()
+                }.getOrElse {
+                    Log.d("WearTimesSync", "watch capability query failed", it)
+                    false
+                }
+            },
+            hasConnectedNode = {
+                runCatching {
+                    Tasks.await(
+                        Wearable.getNodeClient(appContext).connectedNodes,
+                        QUERY_TIMEOUT_SECONDS,
+                        TimeUnit.SECONDS
+                    ).isNotEmpty()
+                }.getOrElse {
+                    Log.d("WearTimesSync", "watch node query failed", it)
+                    false
+                }
+            }
+        )
+        Log.d("WearTimesSync", "watch sync target available=$installed")
+        installed
     }
 
     fun openInstallOnWatch(context: Context, nodeId: String) {
@@ -74,4 +102,24 @@ object WearPhoneSupport {
             }
         }, ContextCompat.getMainExecutor(context))
     }
+}
+
+/**
+ * Detects a watch sync target robustly: capability advertisements can be
+ * missing transiently (Play Services cache, watch app not opened yet), so retry
+ * a few times and also accept a connected Wear node, which can already receive
+ * the sync payload once the watch app is installed.
+ */
+internal suspend fun detectWatchApp(
+    hasCapabilityNode: suspend () -> Boolean,
+    hasConnectedNode: suspend () -> Boolean,
+    attempts: Int = 3,
+    retryDelayMs: Long = 500L
+): Boolean {
+    repeat(attempts.coerceAtLeast(1)) { attempt ->
+        if (runCatching { hasCapabilityNode() }.getOrDefault(false)) return true
+        if (runCatching { hasConnectedNode() }.getOrDefault(false)) return true
+        if (attempt < attempts - 1 && retryDelayMs > 0) delay(retryDelayMs)
+    }
+    return false
 }

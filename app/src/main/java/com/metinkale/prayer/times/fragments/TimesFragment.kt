@@ -148,6 +148,10 @@ class TimesFragment : BaseActivity.MainFragment(), OnPageChangeListener, View.On
 
     override fun onPageSelected(pos: Int) {
         footerText.setText(if (pos == 0) R.string.cities else R.string.monthly)
+        if (pos == 0) {
+            childFragmentManager.fragments.filterIsInstance<SortFragment>().firstOrNull()
+                ?.refreshWatchApp()
+        }
     }
 
     fun onItemClick(pos: Int) {
