@@ -31,10 +31,27 @@ abstract class DhikrDatabase : RoomDatabase() {
 
         private val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(database: SupportSQLiteDatabase) {
-                database.execSQL("ALTER TABLE dhikr ADD COLUMN syncId TEXT NOT NULL DEFAULT ''")
-                database.execSQL("ALTER TABLE dhikr ADD COLUMN updatedAt INTEGER NOT NULL DEFAULT 0")
-                database.execSQL("ALTER TABLE dhikr ADD COLUMN deleted INTEGER NOT NULL DEFAULT 0")
-                database.execSQL("UPDATE dhikr SET syncId = 'legacy-' || id WHERE syncId = ''")
+                // Room validates the exact schema on migration (column defaults/notNull).
+                // Recreate the table instead of ALTER TABLE so it matches the entity exactly.
+                database.execSQL("DROP TABLE IF EXISTS `Dhikr_new`")
+                database.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `Dhikr_new` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`title` TEXT, " +
+                        "`max` INTEGER NOT NULL, " +
+                        "`value` INTEGER NOT NULL, " +
+                        "`color` INTEGER NOT NULL, " +
+                        "`position` INTEGER NOT NULL, " +
+                        "`syncId` TEXT, " +
+                        "`updatedAt` INTEGER NOT NULL, " +
+                        "`deleted` INTEGER NOT NULL)"
+                )
+                database.execSQL(
+                    "INSERT INTO `Dhikr_new` (`id`, `title`, `max`, `value`, `color`, `position`, `syncId`, `updatedAt`, `deleted`) " +
+                        "SELECT `id`, `title`, `max`, `value`, `color`, `position`, 'legacy-' || `id`, 0, 0 FROM `Dhikr`"
+                )
+                database.execSQL("DROP TABLE `Dhikr`")
+                database.execSQL("ALTER TABLE `Dhikr_new` RENAME TO `Dhikr`")
             }
         }
 

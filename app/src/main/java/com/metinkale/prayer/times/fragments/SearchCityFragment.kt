@@ -52,6 +52,7 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.metinkale.prayer.App
 import com.metinkale.prayer.BaseActivity
+import com.metinkale.prayer.CrashReporter
 import com.metinkale.prayer.R
 import com.metinkale.prayer.times.calc.PrayTimesConfigurationFragment
 import com.metinkale.prayer.times.times.Source
@@ -61,8 +62,11 @@ import com.metinkale.prayer.utils.PermissionUtils
 import com.metinkale.prayer.utils.UUID
 import dev.metinkale.openprayertimes.City
 import dev.metinkale.openprayertimes.OpenPrayerTimes
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.util.Locale
+import kotlin.math.round
 
 class SearchCityFragment : BaseActivity.MainFragment(), OnItemClickListener,
     SearchView.OnQueryTextListener, LocationListener, View.OnClickListener,
@@ -72,6 +76,10 @@ class SearchCityFragment : BaseActivity.MainFragment(), OnItemClickListener,
     private lateinit var searchItem: MenuItem
     private lateinit var autoLocation: SwitchCompat
     private var location: Location? = null
+    private var lastAutoLocationKey: String? = null
+    private var lastAutoLocationTime: Long = 0L
+    private var querySubmitted = false
+    private var searchJob: Job? = null
     private val entries = MutableLiveData<List<City>>()
 
     // prevent duplicate permission request
@@ -226,11 +234,22 @@ class SearchCityFragment : BaseActivity.MainFragment(), OnItemClickListener,
     }
 
     override fun onQueryTextSubmit(query: String?): Boolean {
+        querySubmitted = true
         autoLocation.isChecked = false
-
-        lifecycleScope.launch {
-            val result = tracker {
-                query?.let { OpenPrayerTimes.search(query) } ?: emptyList()
+        // Drop stale location/previous-query results so the user cannot tap an
+        // entry that is about to be replaced by the new search response.
+        searchJob?.cancel()
+        entries.postValue(emptyList())
+        searchJob = lifecycleScope.launch {
+            val result = try {
+                tracker {
+                    query?.let { OpenPrayerTimes.search(it) } ?: emptyList()
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                CrashReporter.recordException(e)
+                emptyList<City>()
             }
             entries.postValue(result)
         }
@@ -243,7 +262,9 @@ class SearchCityFragment : BaseActivity.MainFragment(), OnItemClickListener,
     }
 
     override fun onLocationChanged(loc: Location) {
-        location = loc
+        val location = loc
+        this.location = location
+        if (querySubmitted) return
         if (adapter.count <= 1) {
             autoLocation()
         }
@@ -254,22 +275,34 @@ class SearchCityFragment : BaseActivity.MainFragment(), OnItemClickListener,
     }
 
     private fun autoLocation() {
-        adapter.clear()
+        val location = location
         if (location == null) {
+            adapter.clear()
             adapter.notifyDataSetChanged()
             return
         }
 
-        location?.let { location ->
-            lifecycleScope.launch {
-                val result = tracker {
-                    OpenPrayerTimes.search(
-                        location.latitude,
-                        location.longitude
-                    )
-                }
-                entries.postValue(result)
+        val lat = round(location.latitude * 10000.0) / 10000.0
+        val lng = round(location.longitude * 10000.0) / 10000.0
+        val key = "$lat,$lng"
+        val now = System.currentTimeMillis()
+        if (key == lastAutoLocationKey && now - lastAutoLocationTime < 60_000L) return
+        lastAutoLocationKey = key
+        lastAutoLocationTime = now
+
+        querySubmitted = false
+        searchJob?.cancel()
+        adapter.clear()
+        searchJob = lifecycleScope.launch {
+            val result = try {
+                tracker { OpenPrayerTimes.search(lat, lng) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                CrashReporter.recordException(e)
+                emptyList<City>()
             }
+            entries.postValue(result)
         }
     }
 
@@ -343,7 +376,10 @@ class SearchCityFragment : BaseActivity.MainFragment(), OnItemClickListener,
 
     override fun onCheckedChanged(compoundButton: CompoundButton, b: Boolean) {
         if (PermissionUtils.get(requireContext()).pLocation) {
-            if (b) autoLocation()
+            if (b) {
+                querySubmitted = false
+                autoLocation()
+            }
             adapter.notifyDataSetChanged()
         } else {
             autoLocation.isChecked = false

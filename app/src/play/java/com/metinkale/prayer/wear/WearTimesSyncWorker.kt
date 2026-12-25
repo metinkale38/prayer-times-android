@@ -35,6 +35,10 @@ class WearTimesSyncWorker(
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         try {
+            if (!WearPhoneSupport.isWatchSyncAvailable(applicationContext)) {
+                Log.d("WearTimesSync", "phone: no watch sync target available")
+                return@withContext Result.success()
+            }
             val selectedCityId = Preferences.WEAR_SYNC_CITY
             val times = Times.current.firstOrNull { it.id == selectedCityId }
                 ?: Times.current.firstOrNull()
@@ -106,8 +110,12 @@ class WearTimesSyncWorker(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            CrashReporter.recordException(e, "wear-times-sync")
-            Result.retry()
+            if (e.isWearApiUnavailable()) {
+                Result.success()
+            } else {
+                CrashReporter.recordException(e, "wear-times-sync")
+                Result.retry()
+            }
         }
     }
 }

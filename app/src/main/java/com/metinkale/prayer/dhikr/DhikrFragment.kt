@@ -134,7 +134,7 @@ class DhikrFragment : BaseActivity.MainFragment(), View.OnClickListener, OnLongC
 
     fun changeColor(v: View) {
         val c = Color.parseColor(v.tag as String)
-        val dhikr = dhikrs[0]
+        val dhikr = dhikrs.firstOrNull() ?: return
         dhikr.color = c
         markChanged(dhikr)
         dhikrView.invalidate()
@@ -143,7 +143,7 @@ class DhikrFragment : BaseActivity.MainFragment(), View.OnClickListener, OnLongC
     @SuppressLint("MissingPermission")
     override fun onClick(v: View) {
         if (v === dhikrView) {
-            val dhikr = dhikrs[0]
+            val dhikr = dhikrs.firstOrNull() ?: return
             dhikr.value = dhikr.value + 1
             markChanged(dhikr)
             if (dhikr.value % dhikr.max == 0) {
@@ -155,16 +155,17 @@ class DhikrFragment : BaseActivity.MainFragment(), View.OnClickListener, OnLongC
             }
             dhikrView.invalidate()
         } else if (v === reset) {
+            val current = dhikrs.firstOrNull() ?: return
             val dialog = AlertDialog.Builder(
                 requireActivity()
             ).create()
             dialog.setTitle(R.string.dhikr)
-            dialog.setMessage(getString(R.string.resetConfirmDhikr, dhikrs[0].title))
+            dialog.setMessage(getString(R.string.resetConfirmDhikr, current.title))
             dialog.setCancelable(false)
             dialog.setButton(
                 DialogInterface.BUTTON_POSITIVE, getString(R.string.yes)
             ) { dialogInterface: DialogInterface?, i: Int ->
-                val dhikr = dhikrs[0]
+                val dhikr = dhikrs.firstOrNull() ?: return@setButton
                 dhikr.value = 0
                 markChanged(dhikr)
                 dhikrView.invalidate()
@@ -198,14 +199,15 @@ class DhikrFragment : BaseActivity.MainFragment(), View.OnClickListener, OnLongC
     }
 
     private fun deleteDhikr() {
+        val current = dhikrs.firstOrNull() ?: return
         val dialog = AlertDialog.Builder(requireActivity()).create()
         dialog.setTitle(R.string.delete)
-        dialog.setMessage(getString(R.string.delConfirmDhikr, dhikrs[0].title))
+        dialog.setMessage(getString(R.string.delConfirmDhikr, current.title))
         dialog.setCancelable(false)
         dialog.setButton(
             DialogInterface.BUTTON_POSITIVE, getString(R.string.yes)
         ) { _: DialogInterface?, i: Int ->
-            val dhikr = dhikrs[0]
+            val dhikr = dhikrs.firstOrNull() ?: return@setButton
             dhikr.isDeleted = true
             markChanged(dhikr)
         }
@@ -238,8 +240,8 @@ class DhikrFragment : BaseActivity.MainFragment(), View.OnClickListener, OnLongC
             input1.setSelection(input1.text.length)
             builder1.setView(input1)
             builder1.setPositiveButton(R.string.ok) { dialogInterface1: DialogInterface?, i12: Int ->
-                val count = input1.text.toString().toInt()
-                markChanged(dhikrs[0])
+                val count = input1.text.toString().toIntOrNull()?.coerceAtLeast(1) ?: 33
+                dhikrs.firstOrNull()?.let { markChanged(it) }
                 val model = Dhikr()
                 model.syncId = UUID.randomUUID().toString()
                 model.updatedAt = System.currentTimeMillis()
@@ -257,7 +259,8 @@ class DhikrFragment : BaseActivity.MainFragment(), View.OnClickListener, OnLongC
     }
 
     override fun onLongClick(arg0: View): Boolean {
-        if (dhikrs[0].id == 0) {
+        val current = dhikrs.firstOrNull() ?: return false
+        if (current.id == 0) {
             return false
         }
         val builder = AlertDialog.Builder(
@@ -266,13 +269,13 @@ class DhikrFragment : BaseActivity.MainFragment(), View.OnClickListener, OnLongC
         builder.setTitle(R.string.dhikrCount)
         val input = EditText(activity)
         input.inputType = InputType.TYPE_CLASS_NUMBER
-        input.setText(dhikrs[0].max.toString())
+        input.setText(current.max.toString())
         builder.setView(input)
 
         // Set up the buttons
         builder.setPositiveButton(R.string.ok) { dialogInterface: DialogInterface?, i: Int ->
             try {
-                val dhikr = dhikrs[0]
+                val dhikr = dhikrs.firstOrNull() ?: return@setPositiveButton
                 dhikr.max = input.text.toString().toInt()
                 markChanged(dhikr)
                 dhikrView.invalidate()

@@ -43,21 +43,33 @@ object Preferences {
     var SILENTER_MODE by StringPreference("silenterType", "silent")
     var LANGUAGE by object : StringPreference("language", "system") {
         override fun getValue(): String {
-            return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                val localeManager = App.get().getSystemService(LocaleManager::class.java)
-                localeManager.applicationLocales[0]?.language ?: "system"
-            } else {
-                super.getValue()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                val language = runCatching {
+                    App.get().getSystemService(LocaleManager::class.java)
+                        .applicationLocales[0]?.language
+                }.getOrNull()
+                if (!language.isNullOrEmpty()) return language
             }
+            return super.getValue()
         }
 
         override fun setValue(value: String) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                val localeManager = App.get().getSystemService(LocaleManager::class.java)
-                localeManager.applicationLocales = LocaleList(Locale(value))
-            } else {
-                super.setValue(value)
+                val localeManager = runCatching {
+                    App.get().getSystemService(LocaleManager::class.java)
+                }.getOrNull()
+                if (localeManager != null) {
+                    try {
+                        localeManager.applicationLocales =
+                            if (value == "system") LocaleList.getEmptyLocaleList()
+                            else LocaleList(Locale(value))
+                    } catch (e: IllegalStateException) {
+                        // Reported e.g. as "Can't change activity type once set" by some ROMs.
+                        CrashReporter.recordException(e)
+                    }
+                }
             }
+            super.setValue(value)
         }
     }
     var USE_ALARM by BooleanPreference("useAlarm", true)

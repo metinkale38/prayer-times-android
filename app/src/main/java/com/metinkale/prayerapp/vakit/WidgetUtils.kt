@@ -1,6 +1,7 @@
 package com.metinkale.prayerapp.vakit
 
 import android.app.PendingIntent
+import android.content.BroadcastReceiver.PendingResult
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
@@ -24,8 +25,12 @@ internal fun AppWidgetProvider.updateWidgetsAsync(
     update: (Context, AppWidgetManager, Int) -> Unit
 ) {
     val pendingResult = goAsync()
+    fun PendingResult.safeFinish() {
+        // The broadcast may already be finished by the system (e.g. after a timeout).
+        runCatching { finish() }
+    }
     if (appWidgetIds.isEmpty()) {
-        pendingResult.finish()
+        pendingResult.safeFinish()
         return
     }
     // A widget update is usually the only sign of life after the app process was
@@ -43,7 +48,7 @@ internal fun AppWidgetProvider.updateWidgetsAsync(
                 }
             }
         } finally {
-            pendingResult.finish()
+            pendingResult.safeFinish()
         }
     }
 }
