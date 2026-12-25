@@ -15,8 +15,6 @@
  */
 package com.metinkale.prayer.times.times
 
-import android.app.LocaleManager
-import android.os.Build
 import com.metinkale.prayer.App
 import com.metinkale.prayer.Preferences
 import com.metinkale.prayer.R
@@ -55,13 +53,7 @@ enum class Vakit {
             // Background: some sources give two seperate times for imsak/fajr, to make sure, neither fasting, nor prayer gets invalid due to calculation errors
             if (this == FAJR) {
                 if (!Preferences.USE_ARABIC) {
-                    val language = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        val locales =
-                            App.get().getSystemService(LocaleManager::class.java).applicationLocales
-                        locales[0]?.language ?: Preferences.LANGUAGE
-                    } else {
-                        Preferences.LANGUAGE
-                    }
+                    val language = Preferences.LANGUAGE
                     if (language == "tr") {
                         getString(0)
                     } else getString(1)

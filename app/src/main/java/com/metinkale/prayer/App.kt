@@ -41,10 +41,19 @@ open class App : Application(), OnSharedPreferenceChangeListener {
                 return@UncaughtExceptionHandler
             }
             if (ex.javaClass.name.contains("RemoteServiceException")) {
-                if (ex.message!!.contains("Couldn't update icon")) {
+                val message = ex.message.orEmpty()
+                if (message.contains("Couldn't update icon")) {
                     Preferences.SHOW_ONGOING_NUMBER = false
                     //Toast.makeText(App.get(), "Crash detected. Show ongoing number disabled...", Toast.LENGTH_LONG).show();
                     setCustomKey("WORKAROUND#1", true)
+                    recordException(ex)
+                    return@UncaughtExceptionHandler
+                }
+                if (message.contains("Couldn't inflate contentViews")) {
+                    // SystemUI occasionally cannot inflate the notification RemoteViews
+                    // right after an app update (package replacement race on Android 14+).
+                    // Swallowing the system crash keeps the app alive; the next refresh rebuilds it.
+                    setCustomKey("WORKAROUND#2", true)
                     recordException(ex)
                     return@UncaughtExceptionHandler
                 }

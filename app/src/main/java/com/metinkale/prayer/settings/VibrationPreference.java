@@ -34,6 +34,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.preference.EditTextPreference;
 
 import com.metinkale.prayer.R;
+import com.metinkale.prayer.utils.Utils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -90,8 +91,11 @@ public class VibrationPreference extends EditTextPreference {
             for (int i = 0; i < pattern.length; i++) {
                 pattern[i] = mills.get(i);
             }
-            if (pattern.length > 0) {
-                vib.vibrate(VibrationEffect.createWaveform(pattern, -1));
+            if (Utils.isValidVibrationPattern(pattern)) {
+                try {
+                    vib.vibrate(VibrationEffect.createWaveform(pattern, -1));
+                } catch (Exception ignore) {
+                }
             }
 
         });

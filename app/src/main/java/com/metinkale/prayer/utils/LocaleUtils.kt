@@ -15,6 +15,7 @@
  */
 package com.metinkale.prayer.utils
 
+import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.res.Configuration
@@ -72,13 +73,19 @@ object LocaleUtils {
         c.resources.updateConfiguration(config, c.resources.displayMetrics)
         c.applicationContext.resources.updateConfiguration(config, c.resources.displayMetrics)
 
-        val localeListCompat = LocaleListCompat.create(*locales.toTypedArray())
-
-        try {
-            AppCompatDelegate.setApplicationLocales(localeListCompat)
-        } catch (e: IllegalStateException) {
-            // getting "Can't change activity type once set!"
-            CrashReporter.recordException(e)
+        // Widgets/background components only need the updated resources configuration.
+        // Calling LocaleManager from a widget broadcast triggers "Can't change activity
+        // type once set" on some ROMs (and is unnecessary there).
+        if (c is Activity) {
+            val localeListCompat = LocaleListCompat.create(*locales.toTypedArray())
+            if (AppCompatDelegate.getApplicationLocales() != localeListCompat) {
+                try {
+                    AppCompatDelegate.setApplicationLocales(localeListCompat)
+                } catch (e: IllegalStateException) {
+                    // getting "Can't change activity type once set!"
+                    CrashReporter.recordException(e)
+                }
+            }
         }
     }
 

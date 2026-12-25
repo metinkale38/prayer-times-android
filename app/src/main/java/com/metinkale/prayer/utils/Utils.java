@@ -97,6 +97,16 @@ public class Utils {
 
     }
 
+    public static boolean isValidVibrationPattern(long[] pattern) {
+        if (pattern == null || pattern.length == 0) return false;
+        boolean nonZero = false;
+        for (long timing : pattern) {
+            if (timing < 0) return false;
+            if (timing > 0) nonZero = true;
+        }
+        return nonZero;
+    }
+
     public static boolean isNightMode(Context c) {
         return c.getResources().getBoolean(R.bool.night_mode);
     }

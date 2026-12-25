@@ -164,9 +164,9 @@ data class Alarm(
     fun vibrateNow(c: Context) {
         if (!vibrate) return
         val pattern = Utils.getVibrationPattern(c, "vibration")
-        if (pattern.isEmpty()) return
+        if (!Utils.isValidVibrationPattern(pattern)) return
         val v = c.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
-        v.vibrate(VibrationEffect.createWaveform(pattern, -1))
+        runCatching { v.vibrate(VibrationEffect.createWaveform(pattern, -1)) }
     }
 
 
