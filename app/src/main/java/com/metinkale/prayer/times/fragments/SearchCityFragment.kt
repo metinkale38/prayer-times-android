@@ -52,6 +52,7 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.metinkale.prayer.App
 import com.metinkale.prayer.BaseActivity
+import com.metinkale.prayer.CrashReporter
 import com.metinkale.prayer.R
 import com.metinkale.prayer.times.calc.PrayTimesConfigurationFragment
 import com.metinkale.prayer.times.times.Source
@@ -61,8 +62,10 @@ import com.metinkale.prayer.utils.PermissionUtils
 import com.metinkale.prayer.utils.UUID
 import dev.metinkale.openprayertimes.City
 import dev.metinkale.openprayertimes.OpenPrayerTimes
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.util.Locale
+import kotlin.math.round
 
 class SearchCityFragment : BaseActivity.MainFragment(), OnItemClickListener,
     SearchView.OnQueryTextListener, LocationListener, View.OnClickListener,
@@ -72,6 +75,8 @@ class SearchCityFragment : BaseActivity.MainFragment(), OnItemClickListener,
     private lateinit var searchItem: MenuItem
     private lateinit var autoLocation: SwitchCompat
     private var location: Location? = null
+    private var lastAutoLocationKey: String? = null
+    private var lastAutoLocationTime: Long = 0L
     private val entries = MutableLiveData<List<City>>()
 
     // prevent duplicate permission request
@@ -229,8 +234,15 @@ class SearchCityFragment : BaseActivity.MainFragment(), OnItemClickListener,
         autoLocation.isChecked = false
 
         lifecycleScope.launch {
-            val result = tracker {
-                query?.let { OpenPrayerTimes.search(query) } ?: emptyList()
+            val result = try {
+                tracker {
+                    query?.let { OpenPrayerTimes.search(it) } ?: emptyList()
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                CrashReporter.recordException(e)
+                emptyList<City>()
             }
             entries.postValue(result)
         }
@@ -254,22 +266,32 @@ class SearchCityFragment : BaseActivity.MainFragment(), OnItemClickListener,
     }
 
     private fun autoLocation() {
-        adapter.clear()
+        val location = location
         if (location == null) {
+            adapter.clear()
             adapter.notifyDataSetChanged()
             return
         }
 
-        location?.let { location ->
-            lifecycleScope.launch {
-                val result = tracker {
-                    OpenPrayerTimes.search(
-                        location.latitude,
-                        location.longitude
-                    )
-                }
-                entries.postValue(result)
+        val lat = round(location.latitude * 10000.0) / 10000.0
+        val lng = round(location.longitude * 10000.0) / 10000.0
+        val key = "$lat,$lng"
+        val now = System.currentTimeMillis()
+        if (key == lastAutoLocationKey && now - lastAutoLocationTime < 60_000L) return
+        lastAutoLocationKey = key
+        lastAutoLocationTime = now
+
+        adapter.clear()
+        lifecycleScope.launch {
+            val result = try {
+                tracker { OpenPrayerTimes.search(lat, lng) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                CrashReporter.recordException(e)
+                emptyList<City>()
             }
+            entries.postValue(result)
         }
     }
 

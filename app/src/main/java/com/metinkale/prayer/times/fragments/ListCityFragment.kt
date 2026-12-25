@@ -26,6 +26,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
 import com.metinkale.prayer.BaseActivity
+import com.metinkale.prayer.CrashReporter
 import com.metinkale.prayer.R
 import com.metinkale.prayer.times.times.Source
 import dev.metinkale.openprayertimes.Provider
@@ -33,6 +34,7 @@ import com.metinkale.prayer.times.times.Times
 import com.metinkale.prayer.utils.UUID
 import dev.metinkale.openprayertimes.City
 import dev.metinkale.openprayertimes.OpenPrayerTimes
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -52,7 +54,17 @@ class ListCityFragment : BaseActivity.MainFragment(), Observer<Pair<List<String>
         val v = inflater.inflate(R.layout.vakit_listcity, container, false)
         listView = v.findViewById(R.id.listView)
 
-        lifecycleScope.launch { listdata.postValue(OpenPrayerTimes.list(path)) }
+        lifecycleScope.launch {
+            val data = try {
+                OpenPrayerTimes.list(path)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                CrashReporter.recordException(e)
+                emptyList<String>() to null
+            }
+            listdata.postValue(data)
+        }
 
         listdata.observe(viewLifecycleOwner, this)
         return v

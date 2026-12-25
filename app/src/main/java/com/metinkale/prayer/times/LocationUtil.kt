@@ -37,6 +37,7 @@ import com.metinkale.prayer.utils.PermissionUtils
 import dev.metinkale.openprayertimes.CalcTimesSerializer
 import dev.metinkale.openprayertimes.OpenPrayerTimes
 import kotlinx.coroutines.launch
+import kotlin.math.round
 
 
 class LocationUtil : DefaultLifecycleObserver, LocationListener {
@@ -105,12 +106,14 @@ class LocationUtil : DefaultLifecycleObserver, LocationListener {
     }
 
     private suspend fun update(location: Location) {
-        val result = OpenPrayerTimes.search(location.latitude, location.longitude)
-            .filter { Source.fromName(it.provider) != null }
-
         val lat = location.latitude
         val lng = location.longitude
         val elv = location.altitude
+        // Reduce coordinate precision so nearby location updates share the same lookup.
+        val searchLat = round(lat * 10000.0) / 10000.0
+        val searchLng = round(lng * 10000.0) / 10000.0
+        val result = OpenPrayerTimes.search(searchLat, searchLng)
+            .filter { Source.fromName(it.provider) != null }
 
         if (Times.current.any { it.autoLocation }) {
             for (t in Times.current) {

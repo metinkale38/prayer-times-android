@@ -20,12 +20,13 @@ class SyncTimesWorker(appContext: Context, workerParams: WorkerParameters) :
 
     override suspend fun doWork(): Result {
         return try {
-            val successAll = Times.current.mapNotNull { it.dayTimes as? DayTimesWebProvider }
-                .filter { it.syncedDays < 15 }.map { it.sync() }.any { !it }
+            val providers = Times.current.mapNotNull { it.dayTimes as? DayTimesWebProvider }
+                .filter { it.syncedDays < 15 }
+            val allSynced = providers.map { it.sync() }.all { it }
 
             ContextCompat.getMainExecutor(applicationContext).execute { Times.setAlarms() }
             scheduleWearSync(applicationContext)
-            if (successAll) Result.success() else Result.retry()
+            if (allSynced) Result.success() else Result.retry()
         } catch (e: Throwable) {
             CrashReporter.recordException(e)
             Result.retry()
