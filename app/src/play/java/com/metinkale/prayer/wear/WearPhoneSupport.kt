@@ -6,6 +6,8 @@ import android.net.Uri
 import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.wear.remote.interactions.RemoteActivityHelper
+import com.google.android.gms.common.api.ApiException
+import com.google.android.gms.common.api.CommonStatusCodes
 import com.google.android.gms.tasks.Tasks
 import com.google.android.gms.wearable.CapabilityClient
 import com.google.android.gms.wearable.Wearable
@@ -120,6 +122,26 @@ internal suspend fun detectWatchApp(
         if (runCatching { hasCapabilityNode() }.getOrDefault(false)) return true
         if (runCatching { hasConnectedNode() }.getOrDefault(false)) return true
         if (attempt < attempts - 1 && retryDelayMs > 0) delay(retryDelayMs)
+    }
+    return false
+}
+
+/**
+ * True when the Wearable API is not available on this device at all (e.g. a
+ * phone without Wear OS / Play Services wearable support). Retrying such a
+ * failure can never succeed and caused an endless WorkManager retry loop.
+ */
+internal fun Throwable.isWearApiUnavailable(): Boolean {
+    val seen = mutableSetOf<Throwable>()
+    var current: Throwable? = this
+    while (current != null && seen.add(current)) {
+        if (current is ApiException &&
+            current.statusCode == CommonStatusCodes.API_NOT_CONNECTED &&
+            current.message?.contains("Wearable.API is not available") == true
+        ) {
+            return true
+        }
+        current = current.cause
     }
     return false
 }

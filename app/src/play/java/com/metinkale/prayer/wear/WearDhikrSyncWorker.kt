@@ -15,13 +15,20 @@ class WearDhikrSyncWorker(
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         try {
+            if (!WearPhoneSupport.isWatchSyncAvailable(applicationContext)) {
+                return@withContext Result.success()
+            }
             WearDhikrDataLayer.pushPhoneState(applicationContext)
             Result.success()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            CrashReporter.recordException(e, "wear-dhikr-sync")
-            Result.retry()
+            if (e.isWearApiUnavailable()) {
+                Result.success()
+            } else {
+                CrashReporter.recordException(e, "wear-dhikr-sync")
+                Result.retry()
+            }
         }
     }
 }
