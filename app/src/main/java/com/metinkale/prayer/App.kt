@@ -40,6 +40,13 @@ open class App : Application(), OnSharedPreferenceChangeListener {
                 CrashReporter.recordException(ex, severity = CrashReporter.Severity.INFO)
                 return@UncaughtExceptionHandler
             }
+            if (ex is IllegalStateException && ex.message == "Broadcast already finished") {
+                // Android can finish an already timed-out goAsync broadcast on QueuedWork.
+                // Swallow the framework race instead of killing the app process.
+                setCustomKey("WORKAROUND#3", true)
+                recordException(ex)
+                return@UncaughtExceptionHandler
+            }
             if (ex.javaClass.name.contains("RemoteServiceException")) {
                 val message = ex.message.orEmpty()
                 if (message.contains("Couldn't update icon")) {
