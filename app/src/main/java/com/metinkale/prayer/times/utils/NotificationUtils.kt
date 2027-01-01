@@ -45,26 +45,6 @@ object NotificationUtils {
         return channel.id
     }
 
-    /**
-     * Used for alarms without a playable custom sound, so the notification itself
-     * still alerts the user instead of being silent.
-     */
-    fun getAlarmFallbackChannel(c: Context): String {
-        val notificationManager = c.getSystemService(
-            NotificationManager::class.java
-        )
-        var channel = notificationManager.getNotificationChannel("alarm_sound")
-        if (channel == null) {
-            val name: CharSequence = c.getString(R.string.prayerNotificationSound)
-            channel = NotificationChannel("alarm_sound", name, NotificationManager.IMPORTANCE_HIGH)
-            channel.enableLights(false)
-            channel.enableVibration(false)
-            channel.lockscreenVisibility = Notification.VISIBILITY_PUBLIC
-            notificationManager.createNotificationChannel(channel)
-        }
-        return channel.id
-    }
-
     fun getOngoingChannel(c: Context): String {
         val notificationManager = c.getSystemService(
             NotificationManager::class.java

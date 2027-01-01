@@ -84,7 +84,6 @@
     <string name="noti_weekday">Her %1$s Günü %2$s</string>
     <string name="ongoingNotification">Kalici Notification</string>
     <string name="prayerNotification">Vakit bildirisi</string>
-    <string name="prayerNotificationSound">Vakit bildirisi (Varsayılan ses)</string>
     <string name="sound">Ses</string>
     <string name="vibration">Titreşim</string>
     <string name="noti_afterTime">%2$s Vaktinden %1$s dakika sonra</string>

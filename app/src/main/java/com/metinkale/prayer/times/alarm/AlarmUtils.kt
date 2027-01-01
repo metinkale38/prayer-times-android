@@ -35,13 +35,7 @@ object AlarmUtils {
         else LocalDateTime.now()
 
     @JvmStatic
-    @JvmOverloads
-    fun buildAlarmNotification(
-        c: Context?,
-        alarm: Alarm,
-        time: Long,
-        useDefaultSoundChannel: Boolean = false
-    ): Notification {
+    fun buildAlarmNotification(c: Context?, alarm: Alarm, time: Long): Notification {
         val t = alarm.getCity()
         val text = t.name + " (" + t.source.name + ")"
         var txt = alarm.buildNotificationTitle(scheduledTime(time))
@@ -55,11 +49,7 @@ object AlarmUtils {
                 " " + difference / 1000 / 60 + "m"
             }
         }
-        val channel = if (useDefaultSoundChannel) {
-            NotificationUtils.getAlarmFallbackChannel(c!!)
-        } else {
-            NotificationUtils.getAlarmChannel(c!!)
-        }
+        val channel = NotificationUtils.getAlarmChannel(c!!)
         var builder: NotificationCompat.Builder = NotificationCompat.Builder(c, channel)
         builder = builder.setContentTitle(text)
             .setContentText(txt)

@@ -135,10 +135,7 @@ class AlarmService : IntentService("AlarmService") {
 
         stopForeground(STOP_FOREGROUND_REMOVE)
 
-        if (!playedSound) {
-            val not = buildAlarmNotification(c, alarm, time, useDefaultSoundChannel = true)
-            nm.notify(notId, not)
-        } else if (!alarm.removeNotification) {
+        if (!playedSound || !alarm.removeNotification) {
             val not = buildAlarmNotification(c, alarm, time)
             nm.notify(notId, not)
         }
