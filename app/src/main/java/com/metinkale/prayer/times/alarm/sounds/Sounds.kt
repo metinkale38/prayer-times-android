@@ -84,20 +84,24 @@ object Sounds {
         dlg.setCanceledOnTouchOutside(false)
         dlg.show()
         val onFinish2 = Runnable {
-            onFinish?.run()
-            dlg.dismiss()
+            try {
+                onFinish?.run()
+            } finally {
+                dlg.dismiss()
+            }
         }
         Ion.with(App.get()).load(App.API_URL + "/sounds/sounds.json").progressDialog(dlg)
-            .asString(StandardCharsets.UTF_8).setCallback { exp: Exception?, result: String ->
+            .asString(StandardCharsets.UTF_8).setCallback { exp: Exception?, result: String? ->
                 if (exp != null) {
                     recordException(exp)
-                } else {
+                } else if (result != null) {
                     var outputStream: FileOutputStream? = null
                     try {
-                        if (JSONObject(result).getString("name") != "sounds") return@setCallback
-                        outputStream = App.get().openFileOutput("sounds.json", Context.MODE_PRIVATE)
-                        outputStream.write(result.toByteArray())
-                        loadSounds()
+                        if (JSONObject(result).getString("name") == "sounds") {
+                            outputStream = App.get().openFileOutput("sounds.json", Context.MODE_PRIVATE)
+                            outputStream.write(result.toByteArray())
+                            loadSounds()
+                        }
                     } catch (e: Exception) {
                         //CrashReporter.recordException(e);
                     } finally {

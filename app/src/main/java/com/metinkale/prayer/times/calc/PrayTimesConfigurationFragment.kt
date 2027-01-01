@@ -8,7 +8,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.ui.platform.ComposeView
 import com.metinkale.prayer.BaseActivity
 import com.metinkale.prayer.times.times.Times
-import dev.metinkale.openprayertimes.CalcTimesSerializer
+import com.metinkale.prayer.times.calc.CalcTimesCompat
 import kotlinx.serialization.json.Json
 
 class PrayTimesConfigurationFragment : BaseActivity.MainFragment() {
@@ -30,8 +30,8 @@ class PrayTimesConfigurationFragment : BaseActivity.MainFragment() {
             ComposeView(requireContext()).apply {
                 setContent {
                     val model =
-                        PrayTimesConfigurationViewModel(CalcTimesSerializer.deserializeCalcTimes(times.key ?: "")) {
-                            Times.add(times.copy(key = CalcTimesSerializer.serializeCalcTimes(it), asrType = asrType.value))
+                        PrayTimesConfigurationViewModel(CalcTimesCompat.deserializeCalcTimes(times.key ?: "")) {
+                            Times.add(times.copy(key = CalcTimesCompat.serializeCalcTimes(it), asrType = asrType.value))
                             backToMain()
                         }
 

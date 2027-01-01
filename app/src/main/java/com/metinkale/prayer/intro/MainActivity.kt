@@ -41,7 +41,7 @@ import com.metinkale.prayer.times.times.Times
 import com.metinkale.prayer.utils.LocaleUtils
 import dev.metinkale.calctimes.CalcTimes
 import dev.metinkale.calctimes.Method
-import dev.metinkale.openprayertimes.CalcTimesSerializer
+import com.metinkale.prayer.times.calc.CalcTimesCompat
 import java.util.*
 
 /**
@@ -202,7 +202,7 @@ class MainActivity : AppCompatActivity(), OnPageChangeListener, View.OnClickList
                 id = id,
                 name = name,
                 source = Source.Calc,
-                key = CalcTimesSerializer.serializeCalcTimes(
+                key = CalcTimesCompat.serializeCalcTimes(
                     CalcTimes(
                         lat,
                         lng,
