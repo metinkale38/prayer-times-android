@@ -33,6 +33,7 @@ object Preferences {
 
     const val COUNTDOWN_TYPE_FLOOR = "default"
     const val COUNTDOWN_TYPE_TOP = "alt"
+    const val COUNTDOWN_TYPE_SHOW_SECONDS = "secs"
 
 
     var USE_ARABIC by object : BooleanPreference("arabicNames", false) {
