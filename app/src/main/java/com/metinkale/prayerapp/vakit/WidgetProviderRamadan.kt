@@ -20,8 +20,10 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.os.Bundle
+import android.os.SystemClock
 import android.util.TypedValue
 import android.widget.RemoteViews
+import com.metinkale.prayer.Preferences
 import com.metinkale.prayer.R
 import com.metinkale.prayer.times.fragments.TimesFragment
 import com.metinkale.prayer.times.times.Times
@@ -30,6 +32,7 @@ import com.metinkale.prayer.times.times.getTime
 import com.metinkale.prayer.utils.LocaleUtils
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.ZoneId
 
 /**
  * Ramadan widget: shows the imsak and maghrib times for the current/next fast
@@ -186,9 +189,17 @@ class WidgetProviderRamadan : AppWidgetProvider() {
                 0
             )
 
-            val txt = LocaleUtils.formatPeriod(now, countdown.target, false)
-            remoteViews.setString(R.id.countdown, "setFormat", txt)
-            remoteViews.setChronometer(R.id.countdown, 0, txt, false)
+            if (Preferences.COUNTDOWN_TYPE == Preferences.COUNTDOWN_TYPE_SHOW_SECONDS) remoteViews.setChronometer(
+                R.id.countdown,
+                countdown.target.atZone(ZoneId.systemDefault()).toInstant()
+                    .toEpochMilli() - (System.currentTimeMillis() - SystemClock.elapsedRealtime()),
+                null,
+                true
+            ) else {
+                val txt = LocaleUtils.formatPeriod(now, countdown.target, false)
+                remoteViews.setString(R.id.countdown, "setFormat", txt)
+                remoteViews.setChronometer(R.id.countdown, 0, txt, false)
+            }
             remoteViews.setTextColor(R.id.countdown, theme.textcolor)
             remoteViews.setTextViewTextSize(
                 R.id.countdown,
