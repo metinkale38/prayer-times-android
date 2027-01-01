@@ -99,26 +99,31 @@ class AlarmService : IntentService("AlarmService") {
             this, notId, buildPlayingNotification(c, alarm, time),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
         )
+        nm.cancel(NotificationUtils.getDummyNotificationId())
 
 
         alarm.vibrateNow(c)
         val player = MyPlayer.from(alarm)
+        var playedSound = false
         if (player != null) {
             if (Preferences.SHOW_NOTIFICATIONSCREEN) {
-                NotificationPopup.start(c, alarm)
+                NotificationPopup.start(c, alarm, time)
                 delay(1000)
             }
             try {
                 player.play()
-                if (Preferences.STOP_ALARM_ON_FACEDOWN) {
-                    StopByFacedownMgr.start(this, player)
-                }
-                sInterrupt.set(false)
-                while (!sInterrupt.get() && player.isPlaying) {
-                    delay(500)
-                }
-                if (player.isPlaying) {
-                    player.stop()
+                if (player.isPrepared) {
+                    playedSound = true
+                    if (Preferences.STOP_ALARM_ON_FACEDOWN) {
+                        StopByFacedownMgr.start(this, player)
+                    }
+                    sInterrupt.set(false)
+                    while (!sInterrupt.get() && player.isPlaying) {
+                        delay(500)
+                    }
+                    if (player.isPlaying) {
+                        player.stop()
+                    }
                 }
             } catch (e: Exception) {
                 recordException(e)
@@ -130,7 +135,7 @@ class AlarmService : IntentService("AlarmService") {
 
         stopForeground(STOP_FOREGROUND_REMOVE)
 
-        if (!alarm.removeNotification || player == null) {
+        if (!playedSound || !alarm.removeNotification) {
             val not = buildAlarmNotification(c, alarm, time)
             nm.notify(notId, not)
         }
@@ -155,30 +160,35 @@ class AlarmService : IntentService("AlarmService") {
         fun setAlarm(c: Context, alarm: Pair<Alarm, LocalDateTime>?) {
             val am = MyAlarmManager.with(c)
             val i = Intent(c, AlarmService::class.java)
-            if (alarm != null) {
-
-                if (alarm == sLastSchedule && !BuildConfig.DEBUG) return
-                if (Build.MANUFACTURER != "samsung") {
-                    sLastSchedule = alarm
-                } else {
-                    val pm = c.getSystemService(POWER_SERVICE) as PowerManager
-                    if (pm.isInteractive) {
-                        sLastSchedule = alarm
-                    }
-                }
-                val time = alarm.second.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-                if (BuildConfig.DEBUG) Log.e("ALARM", "Next Alarm: " + alarm.second)
-                i.putExtra(EXTRA_ALARMID, alarm.first.id)
-                i.putExtra(EXTRA_TIME, time)
-
-                val service =
-                    PendingIntent.getForegroundService(
-                        c, 0, i,
-                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                    )
+            if (alarm == null) {
+                val service = PendingIntent.getForegroundService(
+                    c, 0, i,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
                 am.cancel(service)
-                am.setExact(AlarmManager.RTC_WAKEUP, time, service)
+                sLastSchedule = null
+                return
             }
+            if (alarm == sLastSchedule && !BuildConfig.DEBUG) return
+            if (Build.MANUFACTURER != "samsung") {
+                sLastSchedule = alarm
+            } else {
+                val pm = c.getSystemService(POWER_SERVICE) as PowerManager
+                if (pm.isInteractive) {
+                    sLastSchedule = alarm
+                }
+            }
+            val time = alarm.second.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+            if (BuildConfig.DEBUG) Log.e("ALARM", "Next Alarm: " + alarm.second)
+            i.putExtra(EXTRA_ALARMID, alarm.first.id)
+            i.putExtra(EXTRA_TIME, time)
+
+            val service = PendingIntent.getForegroundService(
+                c, 0, i,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            am.cancel(service)
+            am.setExact(AlarmManager.RTC_WAKEUP, time, service)
         }
     }
 }

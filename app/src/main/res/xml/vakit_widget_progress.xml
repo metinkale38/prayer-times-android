@@ -20,8 +20,9 @@
     android:minWidth="250dp"
     android:previewImage="@drawable/widget_progress"
     android:resizeMode="horizontal|vertical"
-    android:updatePeriodMillis="6000"
+    android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/widget_4x1_progress"
+    android:initialKeyguardLayout="@layout/widget_4x1_progress"
     android:widgetCategory="keyguard|home_screen">
 
 </appwidget-provider>

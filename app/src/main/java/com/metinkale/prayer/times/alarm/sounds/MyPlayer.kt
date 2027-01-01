@@ -133,6 +133,9 @@ class MyPlayer private constructor() {
     val isPlaying: Boolean
         get() = mediaPlayer != null
 
+    val isPrepared: Boolean
+        get() = mediaPlayers.isNotEmpty()
+
     fun seekbar(seekbar: SeekBar): MyPlayer {
         this.seekbar = seekbar
         return this
@@ -152,6 +155,7 @@ class MyPlayer private constructor() {
         fun from(alarm: Alarm): MyPlayer? {
             if (alarm.sounds.isEmpty()) return null
             val myPlayer = MyPlayer()
+            myPlayer.alarm = alarm
             myPlayer.sound = alarm.sounds
             myPlayer.volume(alarm.volume)
             return myPlayer

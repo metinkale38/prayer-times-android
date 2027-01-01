@@ -98,6 +98,8 @@
             android:launchMode="singleInstance"
             android:screenOrientation="nosensor"
             android:showOnLockScreen="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
             android:theme="@style/Theme.AppCompat.NoActionBar" />
         <activity
             android:name=".times.SilenterPrompt"

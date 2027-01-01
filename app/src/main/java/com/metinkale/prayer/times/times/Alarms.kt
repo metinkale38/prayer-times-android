@@ -47,6 +47,8 @@ fun TimesCompanion.getNextAlarm(): Pair<Alarm, LocalDateTime>? {
 
 fun TimesCompanion.setAlarms() {
     val nextAlarm = getNextAlarm()
-    if (nextAlarm != null)
-        AlarmService.setAlarm(App.get(), androidx.core.util.Pair(nextAlarm.first, nextAlarm.second))
+    AlarmService.setAlarm(
+        App.get(),
+        nextAlarm?.let { androidx.core.util.Pair(it.first, it.second) }
+    )
 }

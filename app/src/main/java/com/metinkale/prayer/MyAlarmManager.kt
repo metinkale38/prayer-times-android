@@ -36,7 +36,7 @@ class MyAlarmManager private constructor(val c: Context) {
             true
         }
 
-        if (Preferences.USE_ALARM) {
+        if (Preferences.USE_ALARM && canUseExact) {
             val pendingIntent = PendingIntent.getActivity(
                 c, 0, Module.TIMES.buildIntent(c),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -47,15 +47,9 @@ class MyAlarmManager private constructor(val c: Context) {
         } else if (!canUseExact) {
             set(type, time, service)
         } else if (type == AlarmManager.RTC_WAKEUP) {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms())
-                alarmManager.setExactAndAllowWhileIdle(type, time, service)
-            else
-                alarmManager.setAndAllowWhileIdle(type, time, service)
+            alarmManager.setExactAndAllowWhileIdle(type, time, service)
         } else {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms())
-                alarmManager.setExact(type, time, service)
-            else
-                alarmManager.set(type, time, service)
+            alarmManager.setExact(type, time, service)
         }
     }
 

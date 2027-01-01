@@ -33,6 +33,7 @@ import kotlinx.coroutines.launch
 import com.metinkale.prayer.App
 import com.metinkale.prayer.CrashReporter.recordException
 import com.metinkale.prayer.receiver.AppEventManager
+import com.metinkale.prayer.receiver.OnScreenOnListener
 import com.metinkale.prayer.receiver.OnStartListener
 import com.metinkale.prayer.receiver.OnTimeTickListener
 import com.metinkale.prayer.times.utils.NotificationUtils
@@ -40,7 +41,7 @@ import com.metinkale.prayer.times.utils.NotificationUtils
 /**
  * Created by metin on 24.03.2017.
  */
-class WidgetService : Service(), OnTimeTickListener {
+class WidgetService : Service(), OnTimeTickListener, OnScreenOnListener {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var updateJob: Job? = null
 
@@ -63,7 +64,12 @@ class WidgetService : Service(), OnTimeTickListener {
         onStartCommand(null, 0, 0)
     }
 
+    override fun onScreenOn() {
+        onStartCommand(null, 0, 0)
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        var foregroundStarted = false
         try {
             ServiceCompat.startForeground(
                 this,
@@ -71,8 +77,11 @@ class WidgetService : Service(), OnTimeTickListener {
                 NotificationUtils.createDummyNotification(this),
                 FOREGROUND_SERVICE_TYPE_SPECIAL_USE
             )
+            foregroundStarted = true
         } catch (e: Exception) {
-            if (!e.javaClass.simpleName.equals("ForegroundServiceStartNotAllowedException")) throw e;
+            if (!e.javaClass.simpleName.equals("ForegroundServiceStartNotAllowedException")) {
+                recordException(e)
+            }
         }
         if (updateJob?.isActive != true) {
             updateJob = scope.launch {
@@ -82,7 +91,7 @@ class WidgetService : Service(), OnTimeTickListener {
                     recordException(e)
                     true
                 }
-                if (!hasWidgets) {
+                if (!hasWidgets || !foregroundStarted) {
                     stopSelfResult(startId)
                 }
             }

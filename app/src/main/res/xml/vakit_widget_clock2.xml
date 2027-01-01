@@ -20,8 +20,9 @@
     android:minWidth="100dp"
     android:previewImage="@drawable/widget_clock2"
     android:resizeMode="horizontal|vertical"
-    android:updatePeriodMillis="6000"
+    android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/widget_2x2_clock"
+    android:initialKeyguardLayout="@layout/widget_2x2_clock"
     android:widgetCategory="keyguard|home_screen">
 
 </appwidget-provider>

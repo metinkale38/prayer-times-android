@@ -81,6 +81,9 @@ open class App : Application(), OnSharedPreferenceChangeListener {
         mDefaultUEH = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler(mCaughtExceptionHandler)
         init(baseContext)
+        // Ensure time ticks reach widgets/notifications even when the process was
+        // started by a widget/service broadcast and sendOnStart() was never called.
+        AppBroadcastReceiver.onStart()
         Preferences.applyHijriConfig()
         FlavorSettings.configure()
         PreferenceManager.getDefaultSharedPreferences(this)

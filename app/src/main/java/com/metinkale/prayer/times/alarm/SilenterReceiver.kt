@@ -38,6 +38,7 @@ class SilenterReceiver : BroadcastReceiver() {
                         )
                     )
                     .setSmallIcon(R.drawable.ic_abicon)
+                    .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 builder.setChannelId(NotificationUtils.getAlarmChannel(c))
                 val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                 nm.notify("silenter", 557457, builder.build())
