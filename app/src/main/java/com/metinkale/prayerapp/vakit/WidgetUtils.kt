@@ -119,12 +119,26 @@ object WidgetUtils {
         widgetId: Int,
         aspectRatio: Float
     ): Size {
-        val options = appWidgetManager.getAppWidgetOptions(widgetId)
+        val options = runCatching { appWidgetManager.getAppWidgetOptions(widgetId) }.getOrNull()
         val isPort = context.resources.getBoolean(R.bool.isPort)
-        val w =
-            options.getInt(if (isPort) AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH else AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH)
-        val h =
-            options.getInt(if (isPort) AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT else AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
+        var w = options?.getInt(
+            if (isPort) AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH
+            else AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH
+        ) ?: 0
+        var h = options?.getInt(
+            if (isPort) AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT
+            else AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT
+        ) ?: 0
+        if (w <= 0 || h <= 0) {
+            // Some launchers (e.g. Xiaomi/HyperOS) report no options right after
+            // the widget is added. Fall back to the provider's minimum size so
+            // the widget still receives its content instead of the placeholder.
+            val info = runCatching { appWidgetManager.getAppWidgetInfo(widgetId) }.getOrNull()
+            if (w <= 0) w = info?.minWidth ?: 0
+            if (h <= 0) h = info?.minHeight ?: 0
+            if (w <= 0 && h > 0) w = (h * aspectRatio).toInt()
+            if (h <= 0 && w > 0) h = (w / aspectRatio).toInt()
+        }
         return Size(w, h, aspectRatio)
     }
 

@@ -17,11 +17,12 @@
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:configure="com.metinkale.prayerapp.vakit.WidgetConfigure"
     android:initialLayout="@layout/widget_vakit"
+    android:initialKeyguardLayout="@layout/widget_vakit"
     android:minHeight="40dp"
     android:minWidth="40dp"
     android:previewImage="@drawable/widget_small"
     android:resizeMode="horizontal|vertical"
-    android:updatePeriodMillis="6000"
+    android:updatePeriodMillis="1800000"
     android:widgetCategory="keyguard|home_screen">
 
 </appwidget-provider>

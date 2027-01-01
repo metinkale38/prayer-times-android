@@ -58,8 +58,11 @@ class AppBroadcastReceiver : BroadcastReceiver() {
     companion object : OnStartListener {
         private var lastTimeTick = 0L
         private var screenOn = true
+        private var receiverRegistered = false
 
         override fun onStart() {
+            if (receiverRegistered) return
+            receiverRegistered = true
             val receiver = AppBroadcastReceiver()
             val filter = IntentFilter()
             filter.addAction(Intent.ACTION_TIME_TICK)
