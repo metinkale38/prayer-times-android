@@ -34,7 +34,7 @@ import com.metinkale.prayer.times.times.Source
 import com.metinkale.prayer.times.times.Times
 import com.metinkale.prayer.times.times.setAlarms
 import com.metinkale.prayer.utils.PermissionUtils
-import dev.metinkale.openprayertimes.CalcTimesSerializer
+import com.metinkale.prayer.times.calc.CalcTimesCompat
 import dev.metinkale.openprayertimes.OpenPrayerTimes
 import kotlinx.coroutines.launch
 import kotlin.math.round
@@ -125,8 +125,8 @@ class LocationUtil : DefaultLifecycleObserver, LocationListener {
                                     it?.copy(
                                         name = e.names.last(),
                                         key = it.key?.let {
-                                            CalcTimesSerializer.serializeCalcTimes(
-                                                CalcTimesSerializer.deserializeCalcTimes(it)
+                                            CalcTimesCompat.serializeCalcTimes(
+                                                CalcTimesCompat.deserializeCalcTimes(it)
                                                     .copy(
                                                         latitude = lat,
                                                         longitude = lng,

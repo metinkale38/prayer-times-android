@@ -1,12 +1,12 @@
 package com.metinkale.prayer.times.times
 
-import dev.metinkale.openprayertimes.CalcTimesSerializer
+import com.metinkale.prayer.times.calc.CalcTimesCompat
 import kotlinx.datetime.toJavaLocalTime
 import java.time.LocalDate
 
 class DayTimesCalcProvider(id: Int) : DayTimesProvider {
     private val times = Times.getTimesById(id).current
-    val prayTime = CalcTimesSerializer.deserializeCalcTimes(times?.key ?: "")
+    val prayTime = CalcTimesCompat.deserializeCalcTimes(times?.key ?: "")
 
     override fun get(key: LocalDate): DayTimes {
         return prayTime.getPrayerTimes(

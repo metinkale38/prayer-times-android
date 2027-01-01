@@ -21,7 +21,6 @@ import com.metinkale.prayer.times.LegacyTimes
 import com.metinkale.prayer.times.alarm.Alarm
 import dev.metinkale.calctimes.CalcTimes
 import dev.metinkale.calctimes.Method
-import dev.metinkale.openprayertimes.CalcTimesSerializer
 import kotlinx.datetime.TimeZone
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
