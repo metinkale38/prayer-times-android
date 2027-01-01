@@ -11,16 +11,28 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.toJavaLocalDate
 import kotlinx.datetime.toJavaLocalTime
+import java.io.IOException
 
 suspend fun getDayTimesFromCSV(key: String): List<DayTimes> {
     val year = java.time.LocalDate.now().year
     val content = if (key.startsWith("http://") || key.startsWith("https://")) {
         HttpClient().get(key).bodyAsText().lines()
     } else {
-        withContext(Dispatchers.IO) {
-            App.get().contentResolver.openInputStream(key.toUri())?.use {
-                it.reader().readLines()
-            } ?: emptyList()
+        val uri = key.toUri()
+        if (uri.scheme !in listOf("content", "file", "android.resource")) {
+            emptyList()
+        } else withContext(Dispatchers.IO) {
+            try {
+                App.get().contentResolver.openInputStream(uri)?.use {
+                    it.reader().readLines()
+                } ?: emptyList()
+            } catch (_: IOException) {
+                emptyList()
+            } catch (_: SecurityException) {
+                emptyList()
+            } catch (_: IllegalArgumentException) {
+                emptyList()
+            }
         }
     }
 
