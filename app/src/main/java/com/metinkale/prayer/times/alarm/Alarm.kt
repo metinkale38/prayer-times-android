@@ -80,30 +80,15 @@ data class Alarm(
     fun getCity(): Times = Times.current.first { it.id == cityId }
 
     // avoid messages like 1 minute before/after Maghrib for minimal deviations
-    fun buildNotificationTitle(): String {
-        var time: Int = getCity().getCurrentTime()
-        while (times.isNotEmpty() && !times.contains(Vakit.getByIndex(time))) {
-            time++
-        }
-        var minutes =
-            Duration.between(getCity().getTime(LocalDate.now(), time), LocalDateTime.now())
-                .toMinutes()
-        if (minutes > 0 && times.contains(Vakit.getByIndex(time + 1))) {
-            val minutesToNext = Duration.between(
-                getCity().getTime(LocalDate.now(), time + 1),
-                LocalDateTime.now()
-            ).toMinutes()
-            if (minutes > abs(minutesToNext)) {
-                time++
-                minutes = minutesToNext
-            }
-        }
-
-        // avoid messages like 1 minute before/after Maghtib for minimal deviations
-        val minutesThreshold = 2
-        if (abs(minutes) < minutesThreshold) {
-            minutes = 0
-        }
+    fun buildNotificationTitle(at: LocalDateTime = LocalDateTime.now()): String {
+        val city = getCity()
+        val date = at.toLocalDate()
+        val (minutes, vakit) = notificationTitleOffset(
+            times = times,
+            currentTime = city.getCurrentTime(at),
+            timeAt = { city.getTime(date, it) },
+            at = at
+        )
         val strRes2: Int = if (minutes < 0) {
             R.string.noti_beforeTime
         } else if (minutes > 0) {
@@ -112,7 +97,7 @@ data class Alarm(
             R.string.noti_exactTime
         }
         val ctx: Context = App.get()
-        return ctx.getString(strRes2, abs(minutes), Vakit.getByIndex(time).string)
+        return ctx.getString(strRes2, abs(minutes), vakit.string)
     }
 
     val title: String by lazy {
@@ -232,4 +217,31 @@ data class Alarm(
             }
         }
     }
+}
+
+internal fun notificationTitleOffset(
+    times: Set<Vakit>,
+    currentTime: Int,
+    timeAt: (Int) -> LocalDateTime,
+    at: LocalDateTime
+): Pair<Int, Vakit> {
+    var time = currentTime
+    while (times.isNotEmpty() && !times.contains(Vakit.getByIndex(time))) {
+        time++
+    }
+    var minutes = Duration.between(timeAt(time), at).toMinutes()
+    if (minutes > 0 && times.contains(Vakit.getByIndex(time + 1))) {
+        val minutesToNext = Duration.between(timeAt(time + 1), at).toMinutes()
+        if (minutes > abs(minutesToNext)) {
+            time++
+            minutes = minutesToNext
+        }
+    }
+
+    // avoid messages like 1 minute before/after Maghrib for minimal deviations
+    val minutesThreshold = 2
+    if (abs(minutes) < minutesThreshold) {
+        minutes = 0
+    }
+    return minutes.toInt() to Vakit.getByIndex(time)
 }

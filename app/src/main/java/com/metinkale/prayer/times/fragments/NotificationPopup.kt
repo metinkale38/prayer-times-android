@@ -42,6 +42,9 @@ import androidx.core.content.ContextCompat
 import com.metinkale.prayer.R
 import com.metinkale.prayer.times.alarm.Alarm
 import com.metinkale.prayer.times.alarm.AlarmService.StopAlarmPlayerReceiver
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
 import kotlin.math.abs
 import kotlin.math.atan
 import kotlin.math.min
@@ -233,14 +236,17 @@ class NotificationPopup : AppCompatActivity(), SensorEventListener {
 
     companion object {
         var instance: NotificationPopup? = null
-        fun start(c: Context, alarm: Alarm) {
+        fun start(c: Context, alarm: Alarm, time: Long = -1L) {
             val (id, name, source) = alarm.getCity()
+            val at = if (time > 0) {
+                Instant.ofEpochMilli(time).atZone(ZoneId.systemDefault()).toLocalDateTime()
+            } else LocalDateTime.now()
             val pm = c.getSystemService(POWER_SERVICE) as PowerManager
             if (!pm.isInteractive) {
                 val i = Intent(c, NotificationPopup::class.java)
                 i.putExtra("city", id)
                 i.putExtra("name", "$name (${source.name})")
-                i.putExtra("vakit", alarm.buildNotificationTitle())
+                i.putExtra("vakit", alarm.buildNotificationTitle(at))
                 i.flags =
                     Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS
                 c.startActivity(i)

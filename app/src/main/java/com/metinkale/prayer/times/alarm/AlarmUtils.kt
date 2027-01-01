@@ -25,13 +25,26 @@ import com.metinkale.prayer.R
 import com.metinkale.prayer.times.alarm.AlarmService.StopAlarmPlayerReceiver
 import com.metinkale.prayer.times.fragments.TimesFragment.Companion.getPendingIntent
 import com.metinkale.prayer.times.utils.NotificationUtils
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
 
 object AlarmUtils {
+    private fun scheduledTime(time: Long): LocalDateTime =
+        if (time > 0) Instant.ofEpochMilli(time).atZone(ZoneId.systemDefault()).toLocalDateTime()
+        else LocalDateTime.now()
+
     @JvmStatic
-    fun buildAlarmNotification(c: Context?, alarm: Alarm, time: Long): Notification {
+    @JvmOverloads
+    fun buildAlarmNotification(
+        c: Context?,
+        alarm: Alarm,
+        time: Long,
+        useDefaultSoundChannel: Boolean = false
+    ): Notification {
         val t = alarm.getCity()
         val text = t.name + " (" + t.source.name + ")"
-        var txt = alarm.buildNotificationTitle()
+        var txt = alarm.buildNotificationTitle(scheduledTime(time))
         if (BuildConfig.DEBUG) {
             val difference = System.currentTimeMillis() - time
             txt += if (difference < 5000) {
@@ -42,14 +55,19 @@ object AlarmUtils {
                 " " + difference / 1000 / 60 + "m"
             }
         }
-        var builder: NotificationCompat.Builder =
-            NotificationCompat.Builder(c!!, NotificationUtils.getAlarmChannel(c))
+        val channel = if (useDefaultSoundChannel) {
+            NotificationUtils.getAlarmFallbackChannel(c!!)
+        } else {
+            NotificationUtils.getAlarmChannel(c!!)
+        }
+        var builder: NotificationCompat.Builder = NotificationCompat.Builder(c, channel)
         builder = builder.setContentTitle(text)
             .setContentText(txt)
             .setContentIntent(getPendingIntent(t))
             .setSmallIcon(R.drawable.ic_abicon)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setWhen(time)
-        builder.setChannelId(NotificationUtils.getAlarmChannel(c))
+        builder.setChannelId(channel)
         return builder.build()
     }
 
@@ -57,7 +75,7 @@ object AlarmUtils {
     fun buildPlayingNotification(c: Context, alarm: Alarm, time: Long): Notification {
         val t = alarm.getCity()
         val text = t.name + " (" + t.source.name + ")"
-        var txt = alarm.buildNotificationTitle()
+        var txt = alarm.buildNotificationTitle(scheduledTime(time))
         if (BuildConfig.DEBUG) {
             val difference = System.currentTimeMillis() - time
             txt += if (difference < 5000) {
@@ -74,19 +92,21 @@ object AlarmUtils {
             Intent(c, StopAlarmPlayerReceiver::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+        val channel = NotificationUtils.getAlarmChannel(c)
         var builder: NotificationCompat.Builder =
-            NotificationCompat.Builder(c, NotificationUtils.getAlarmChannel(c))
+            NotificationCompat.Builder(c, channel)
         builder = builder.setContentTitle(text)
             .setContentText(txt)
             .setContentIntent(getPendingIntent(t))
             .setSmallIcon(R.drawable.ic_abicon)
             .setOngoing(true)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .addAction(R.drawable.ic_times_action_stop, c.getString(R.string.stop), stopIndent)
             .setStyle(
                 androidx.media.app.NotificationCompat.MediaStyle().setShowActionsInCompactView(0)
             )
             .setWhen(time)
-        builder.setChannelId(NotificationUtils.getAlarmChannel(c))
+        builder.setChannelId(channel)
         return builder.build()
     }
 }

@@ -84,6 +84,7 @@
 
     <string name="ongoingNotification">Notification-Widget</string>
     <string name="prayerNotification">Prayer Notification</string>
+    <string name="prayerNotificationSound">Prayer Notification (Default Sound)</string>
     <string name="sound">Sound</string>
     <string name="vibration">Vibration</string>
     <string name="noti_afterTime">%1$s minutes after %2$s</string>

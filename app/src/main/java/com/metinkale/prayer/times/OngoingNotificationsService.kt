@@ -130,6 +130,7 @@ class OngoingNotificationsService : LifecycleService(), OnTimeTickListener, OnPr
                     builder.setSmallIcon(R.drawable.ic_abicon)
                 }
                 builder.setOngoing(true)
+                builder.setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 builder.setWhen(if (icon) System.currentTimeMillis() else 0)
                 // builder.setStyle(NotificationCompat.DecoratedCustomViewStyle())
                 builder.setCustomContentView(buildLargeRemoteView(t))

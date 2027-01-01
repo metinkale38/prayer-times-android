@@ -47,9 +47,8 @@ fun Times.getTime(date: LocalDate, time: Int): LocalDateTime {
     return dt ?: date.atStartOfDay()
 }
 
-fun Times.getNextTime(): Int {
-    val today = LocalDate.now()
-    val now = LocalDateTime.now()
+fun Times.getNextTime(now: LocalDateTime = LocalDateTime.now()): Int {
+    val today = now.toLocalDate()
 
     var vakit = Vakit.FAJR.ordinal
     while (!getTime(today, vakit).isAfter(now)) {
@@ -58,8 +57,8 @@ fun Times.getNextTime(): Int {
     return vakit
 }
 
-fun Times.getCurrentTime(): Int {
-    return getNextTime() - 1
+fun Times.getCurrentTime(now: LocalDateTime = LocalDateTime.now()): Int {
+    return getNextTime(now) - 1
 }
 
 fun Times.isKerahat(): Boolean {
